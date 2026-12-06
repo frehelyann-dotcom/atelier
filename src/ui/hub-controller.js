@@ -259,8 +259,10 @@ export class HubController {
     });
     doc.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      if (ev.target.id === 'app-form') this.saveApp(ev.target);
-      if (ev.target.id === 'password-form') this.savePassword(ev.target);
+      // getAttribute et non .id : un champ nommé "id" dans le formulaire masquerait la propriété .id
+      const formId = ev.target.getAttribute('id');
+      if (formId === 'app-form') this.saveApp(ev.target);
+      if (formId === 'password-form') this.savePassword(ev.target);
     });
     doc.addEventListener('input', (ev) => {
       if (ev.target.id !== 'search') return;
