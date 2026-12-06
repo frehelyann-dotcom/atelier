@@ -1,0 +1,13 @@
+{
+  "name": "atelier-yann-frehel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portail des applis de Yann Fréhel : EPURE, TOPO, Ennéagramme Pro et suivantes",
+  "author": "Yann Fréhel",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "engines": { "node": ">=20" }
+}

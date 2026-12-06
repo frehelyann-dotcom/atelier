@@ -1,0 +1,46 @@
+/* ═══════════ Design appli YF : jetons (source : appli PNL v55 à v59) ═══════════
+   Seul endroit où les couleurs existent. Le reste du CSS n'appelle que ces variables.
+   Le mode sombre ne redéfinit que ces variables. */
+:root {
+  --paper:#F7F3EE; --white:#FCF9F4; --card:#FFFDF9; --surface-2:#F0EAE0; --line:#E4DBCD; --line-2:#CDC2B0;
+  --black:#1B2A44; --text-2:#4B5366; --text-3:#7A7F8E;
+  --blue:#1E4D8B; --blue-txt:#1E4D8B; --on-blue:#FFFDF9;
+  --red:#DE3F36; --red-txt:#B3302A;
+  --yellow:#EFB222; --yellow-txt:#8C6206; --on-yellow:#1B2A44;
+  --green:#3E8A5A; --green-txt:#2E6C45;
+  --violet:#7A3E8A; --orange:#EC7A2A;
+  --note-bg:#FBEFD0; --note-txt:#5E4205;
+  --login-bg:#1E4D8B;
+  color-scheme: light;
+
+  --font-ui: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-txt: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --r-card: 14px; --r-btn: 12px; --r-field: 10px; --r-sheet: 18px; --r-pill: 999px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 56px; --tab-h: 60px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper:#111723; --white:#151C2A; --card:#1A2233; --surface-2:#212A3D; --line:#2B3650; --line-2:#3B4866;
+  --black:#EEE8DE; --text-2:#C2C6D0; --text-3:#8D94A5;
+  --blue:#8FB3E8; --blue-txt:#9DBDEB; --on-blue:#111723;
+  --red:#F08A82; --red-txt:#F39A93;
+  --yellow:#EFB222; --yellow-txt:#F0C04F; --on-yellow:#141A26;
+  --green:#7CC497; --green-txt:#86CBA0;
+  --violet:#C08BCF; --orange:#F2A066;
+  --note-bg:#2D2611; --note-txt:#F2D58A;
+  --login-bg:#14233D;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --paper:#111723; --white:#151C2A; --card:#1A2233; --surface-2:#212A3D; --line:#2B3650; --line-2:#3B4866;
+  --black:#EEE8DE; --text-2:#C2C6D0; --text-3:#8D94A5;
+  --blue:#8FB3E8; --blue-txt:#9DBDEB; --on-blue:#111723;
+  --red:#F08A82; --red-txt:#F39A93;
+  --yellow:#EFB222; --yellow-txt:#F0C04F; --on-yellow:#141A26;
+  --green:#7CC497; --green-txt:#86CBA0;
+  --violet:#C08BCF; --orange:#F2A066;
+  --note-bg:#2D2611; --note-txt:#F2D58A;
+  --login-bg:#14233D;
+  color-scheme: dark;
+}

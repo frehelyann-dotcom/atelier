@@ -1,0 +1,145 @@
+/* ═══════════ Design appli YF : composants ═══════════
+   Règles : pas de capitales, pas de texte sous 11 px, pas d'ombre portée hors fenêtres flottantes,
+   bordures 1 px var(--line), Poppins pour l'interface, Source Serif 4 pour le texte de contenu. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--black); font-family: var(--font-ui); font-size: 14px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: var(--font-ui); font-size: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+::-webkit-scrollbar-thumb { background: var(--line-2); }
+
+/* Coquille : barre haute, contenu défilant, barre d'onglets */
+.shell { display: flex; flex-direction: column; height: 100%; max-width: 560px; margin: 0 auto; background: var(--paper); }
+.topnav { flex-shrink: 0; height: calc(var(--nav-h) + var(--safe-top)); padding: var(--safe-top) 16px 0; display: flex; align-items: center; justify-content: space-between; background: var(--white); border-bottom: 1px solid var(--line); }
+.brand { display: flex; flex-direction: column; background: none; border: none; padding: 0; text-align: left; }
+.brand-logo { font-weight: 600; font-size: 20px; letter-spacing: .02em; display: flex; align-items: center; gap: 5px; }
+.brand-sub { font-size: 11px; color: var(--text-3); }
+.view { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+.tabbar { flex-shrink: 0; height: calc(var(--tab-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); display: flex; background: var(--white); border-top: 1px solid var(--line); }
+.tab { flex: 1; position: relative; border: none; background: transparent; color: var(--text-3); font-size: 12px; font-weight: 500; }
+.tab.on { color: var(--blue-txt); }
+.tab.on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+
+/* Formes de la charte : carré bleu, triangle jaune, cercle rouge, losange violet, anneau neutre */
+.shape { display: inline-block; flex-shrink: 0; width: 10px; height: 10px; }
+.shape-square { background: var(--blue); }
+.shape-triangle { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--yellow); }
+.shape-circle { background: var(--red); border-radius: 50%; }
+.shape-diamond { width: 9px; height: 9px; background: var(--violet); transform: rotate(45deg) translate(1px, 1px); }
+.shape-ring { border: 1.5px solid var(--line-2); border-radius: 50%; }
+.brand-logo .shape { width: 8px; height: 8px; }
+.brand-logo .shape-triangle { width: 0; height: 0; border-left-width: 5px; border-right-width: 5px; border-bottom-width: 9px; }
+
+/* Titres de section : barre colorée de 4 px devant le libellé */
+.section-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin: 18px 2px 8px; }
+.section-title::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--line-2); }
+.section-title.blue::before { background: var(--blue); }
+.section-title.red::before { background: var(--red); }
+.section-title.yellow::before { background: var(--yellow); }
+.label { font-size: 12px; font-weight: 500; color: var(--text-3); }
+
+/* Recherche et contrôle segmenté */
+.search { display: flex; gap: 6px; padding: 4px 4px 4px 12px; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--r-btn); }
+.search input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 15px; }
+.search input::placeholder { color: var(--text-3); }
+.seg { display: flex; border: 1px solid var(--line-2); border-radius: var(--r-field); overflow: hidden; background: var(--card); }
+.seg button { flex: 1; border: none; border-right: 1px solid var(--line); background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; padding: 8px 10px; }
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--blue); color: var(--on-blue); }
+
+/* Cartes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+button.card { width: 100%; text-align: left; padding: 0; }
+.card:active { background: var(--surface-2); }
+.card-body { padding: 12px; }
+.card-title { display: flex; gap: 7px; align-items: flex-start; font-weight: 600; font-size: 14px; line-height: 1.3; }
+.card-title .shape { margin-top: 4px; }
+.card-desc { font-family: var(--font-txt); font-size: 13px; line-height: 1.45; color: var(--text-2); margin-top: 6px; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--text-3); }
+.card-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 2px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.card-head::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--line-2); }
+.card-head.blue::before { background: var(--blue); } .card-head.red::before { background: var(--red); } .card-head.yellow::before { background: var(--yellow); }
+.card-text { padding: 6px 14px 14px; font-family: var(--font-txt); font-size: 16px; line-height: 1.6; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+/* Étiquettes et puces de filtre */
+.tag { display: inline-block; border-radius: var(--r-pill); font-size: 11px; font-weight: 500; padding: 2px 8px; background: var(--surface-2); color: var(--text-2); }
+.tag.blue { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue-txt); }
+.tag.red { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-txt); }
+.tag.yellow { background: color-mix(in srgb, var(--yellow) 22%, transparent); color: var(--yellow-txt); }
+.tag.green { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green-txt); }
+.tag.dark { background: var(--black); color: var(--white); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-pill); font-size: 13px; padding: 6px 12px; }
+.chip.on-blue { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.chip.on-red { background: var(--red); border-color: var(--red); color: var(--on-blue); }
+.chip.on-yellow { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
+
+/* Déroulé par étapes : grand numéro, progression segmentée, blocs à filet */
+.step-num { font-weight: 600; font-size: 40px; line-height: 1; color: var(--blue); padding: 20px 20px 10px; }
+.step-num small { font-size: 13px; font-weight: 400; color: var(--text-3); margin-left: 4px; }
+.progress { display: flex; gap: 3px; padding: 0 20px 18px; }
+.progress span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.progress span.done { background: var(--blue); }
+.progress span.cur { background: var(--yellow); }
+.step-title { font-size: 17px; font-weight: 600; padding: 0 20px 12px; }
+.filet { margin: 0 20px 16px; padding-left: 12px; border-left: 3px solid var(--line-2); }
+.filet-label { font-size: 12px; font-weight: 500; padding-bottom: 3px; }
+.filet-text { font-family: var(--font-txt); font-size: 19px; line-height: 1.5; }
+.filet.blue { border-left-color: var(--blue); } .filet.blue .filet-label { color: var(--blue-txt); }
+.filet.green { border-left-color: var(--green); } .filet.green .filet-label { color: var(--green-txt); }
+.filet.red { border-left-color: var(--red); } .filet.red .filet-label { color: var(--red-txt); }
+.filet.red .filet-text { font-style: italic; }
+.filet.compact { margin: 0 14px 12px; padding-left: 10px; } .filet.compact .filet-text { font-size: 16px; line-height: 1.55; }
+
+/* Note personnelle */
+.note { background: var(--note-bg); border-left: 3px solid var(--yellow); color: var(--note-txt); font-family: var(--font-txt); font-size: 15px; padding: 10px 12px; }
+.note-label { font-family: var(--font-ui); font-size: 11px; font-weight: 500; display: block; margin-bottom: 2px; }
+.note-add { width: 100%; border: 1px dashed var(--yellow); border-radius: var(--r-field); background: transparent; color: var(--yellow-txt); font-size: 13px; padding: 10px; }
+
+/* Boutons */
+.btn { border-radius: var(--r-btn); font-size: 14px; font-weight: 500; padding: 12px 16px; border: 1px solid var(--line-2); background: transparent; color: var(--black); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.btn-danger { color: var(--red-txt); border-color: var(--red); }
+.btn-gold { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); font-weight: 600; }
+.nav-steps { display: flex; gap: 10px; padding: 10px 12px; background: var(--white); border-top: 1px solid var(--line); }
+.nav-steps .btn-primary { flex: 1; }
+
+/* Formulaires */
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field label { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.input, .textarea, .select { width: 100%; background: var(--paper); color: var(--black); border: 1px solid var(--line-2); border-radius: var(--r-field); font-size: 15px; padding: 10px 12px; }
+.textarea { font-family: var(--font-txt); min-height: 90px; }
+.input:focus, .textarea:focus, .select:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent); }
+
+/* Volet bas et fenêtre flottante (seuls éléments avec ombre) */
+.backdrop { position: fixed; inset: 0; background: rgba(10,14,22,.45); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+.backdrop.open { display: flex; }
+.sheet { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--card); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding: 8px 16px calc(16px + var(--safe-bottom)); }
+.sheet-pill { width: 40px; height: 4px; border-radius: 2px; background: var(--line-2); margin: 4px auto 10px; }
+.sheet-title { font-size: 17px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.popup { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 18px; }
+.popup-line { font-family: var(--font-txt); color: var(--text-2); font-size: 15px; line-height: 1.5; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+.seg.small button { font-size: 12px; padding: 5px 10px; flex: none; }
+
+/* Bandeau d'état (hors ligne, avertissement) */
+.banner { background: var(--note-bg); color: var(--note-txt); font-size: 12px; padding: 6px 16px; border-bottom: 1px solid var(--line); }
+
+/* Écran de connexion : fond bleu charte, bouton jaune doré (couleurs fixes, identiques en sombre sauf le fond) */
+.login { position: fixed; inset: 0; z-index: 100; background: var(--login-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; }
+.login[hidden] { display: none; }
+.login .shape-square { background: #FFFDF9; }
+.login-title { font-weight: 600; font-size: 26px; color: #FFFDF9; }
+.login-sub { font-size: 12px; color: rgba(255,253,249,.7); margin-top: -8px; }
+.login-input { width: 100%; max-width: 320px; border: 1px solid rgba(255,253,249,.35); border-radius: var(--r-btn); color: #FFFDF9; background: rgba(255,253,249,.06); font-size: 16px; padding: 12px 14px; }
+.login-input::placeholder { color: rgba(255,253,249,.55); }
+.login-input:focus { border-color: #EFB222; outline: none; }
+.login-btn { width: 100%; max-width: 320px; background: #EFB222; border: none; color: #1B2A44; border-radius: var(--r-btn); font-size: 15px; font-weight: 600; padding: 13px; }
+.login-btn:active { background: #F5C750; }
+.login-error { color: #FFB4AE; font-size: 13px; min-height: 1em; }
+.login-help { color: rgba(255,253,249,.6); font-size: 12px; }
+.empty { text-align: center; color: var(--text-3); font-size: 14px; padding: 40px 16px; }

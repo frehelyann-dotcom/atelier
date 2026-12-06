@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- Disposition validée en v59 : triangle jaune derrière, carré bleu en bas à gauche, cercle rouge devant.
+       Les lettres sont optionnelles : remplacer P, N, L par les initiales de la nouvelle appli ou supprimer les <text>. -->
+  <rect width="180" height="180" fill="#F7F3EE"/>
+  <polygon points="118.98,7.2 174.18,101.04 63.78,101.04" fill="#EFB222"/>
+  <rect x="5.82" y="73.44" width="99.36" height="99.36" fill="#1E4D8B"/>
+  <circle cx="132.78" cy="134.16" r="38.64" fill="#DE3F36"/>
+</svg>

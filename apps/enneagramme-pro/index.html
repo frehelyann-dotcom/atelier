@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3EE">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>ENNÉAGRAMME · Yann Fréhel</title>
+<script>(function(){try{var t=localStorage.getItem('atelier_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<!-- Charte commune à tout l'Atelier : une retouche dans tokens.css s'applique partout -->
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/components.css">
+<style>
+  .back { font-size: 13px; font-weight: 500; color: var(--blue-txt); text-decoration: none; }
+  body.locked .shell { visibility: hidden; }
+</style>
+</head>
+<body class="locked">
+<div class="shell">
+  <header class="topnav">
+    <div class="brand">
+      <span class="brand-logo">ENNÉAGRAMME<span class="shape shape-square"></span><span class="shape shape-triangle"></span><span class="shape shape-circle"></span></span>
+      <span class="brand-sub" id="app-sub">Ennéagramme Pro · v1</span>
+    </div>
+    <a class="back" id="back" href="../../">‹ Atelier</a>
+  </header>
+  <div class="banner" id="demo" hidden>Mode démonstration : Supabase n’est pas branché.</div>
+  <main class="view" id="view"></main>
+</div>
+
+<script type="module">
+import { joinAtelier } from '../../shared/hub-sdk.js';
+
+const SLUG = 'enneagramme-pro';   // doit être identique au code saisi dans le portail
+const APP_VERSION = 'v1';
+
+const atelier = await joinAtelier(SLUG);
+document.body.classList.remove('locked');
+document.getElementById('back').href = atelier.hubUrl;
+document.getElementById('demo').hidden = !atelier.demo;
+document.getElementById('app-sub').textContent = 'Ennéagramme Pro · ' + APP_VERSION;
+
+// À partir d'ici : le code propre à l'appli.
+// atelier.supabase.from('<prefixe>_dossiers').select() ne renverra que ce que la RLS autorise.
+document.getElementById('view').innerHTML =
+  '<div class="card"><div class="card-head blue">Emplacement réservé à ENNÉAGRAMME</div>' +
+  '<div class="card-text" id="msg"></div></div>';
+document.getElementById('msg').textContent = 'Raccordement au portail vérifié (rôle : ' + atelier.role + '). Remplace cette page par l’appli ENNÉAGRAMME en gardant le bloc joinAtelier en tête de script.';
+</script>
+</body>
+</html>
