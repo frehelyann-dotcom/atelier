@@ -76,6 +76,7 @@ export class HubController {
     if (this.redirectToNext()) return;
     this.cleanUrl();
     await this.go('catalog');
+    this.state.refused = '';   // message d'accès refusé affiché une seule fois
   }
 
   redirectToNext() {
@@ -275,7 +276,10 @@ export class HubController {
     });
     doc.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' && (ev.target.id === 'login-email' || ev.target.id === 'login-pass')) this.login();
-      if (ev.key === 'Escape') { this.closeSheet(); this.$('about').classList.remove('open'); }
+      if (ev.key === 'Escape') {
+        if (this.state.passwordMode !== 'invite') this.closeSheet();
+        this.$('about').classList.remove('open');
+      }
     });
   }
 

@@ -14,7 +14,10 @@
 import { CONFIG, isDemo } from '../src/config.js';
 import { createSupabase } from '../src/data/supabase-client.js';
 
-const hubBase = () => new URL('../../', import.meta.url).href;
+// Ce fichier vit dans <portail>/shared/ : le portail est donc le dossier parent ('../').
+// Export séparé pour être testé sans navigateur.
+export const hubBaseFrom = (moduleUrl) => new URL('../', moduleUrl).href;
+const hubBase = () => hubBaseFrom(import.meta.url);
 const never = () => new Promise(() => {});
 
 export async function joinAtelier(slug) {

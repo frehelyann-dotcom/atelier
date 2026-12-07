@@ -37,3 +37,6 @@ a.card .card-body { flex: 1; }
 
 /* Écrans larges : le portail respire un peu plus que les applis de séance */
 @media (min-width: 900px) { .shell.wide { max-width: 860px; } }
+
+/* Garantit que l attribut hidden masque toujours, quel que soit le style du composant */
+[hidden] { display: none !important; }

@@ -72,6 +72,13 @@ Principes appliqués : chaque module a une seule responsabilité ; ajouter une a
 - **Version** : incrémente `APP_VERSION` dans `src/config.js` et le suffixe `?v=` dans `index.html` et `manifest.webmanifest` à chaque livraison, pour forcer les navigateurs à recharger.
 - **Icône iPhone** : iOS ne met jamais à jour une icône déjà installée. Après un changement d'icône, il faut supprimer et réinstaller le raccourci.
 
+## Publication : ce qu'il faut savoir
+
+- Chaque envoi sur GitHub lance les tests, puis la publication. Si un test échoue, rien n'est publié.
+- La publication numérote tous les fichiers (`?v=` suivi de sept caractères) : les navigateurs rechargent d'eux-mêmes la nouvelle version, sans vider le cache.
+- GitHub met parfois quelques secondes à enregistrer le site préparé. La publication attend, puis retente une fois toute seule si besoin.
+- Si une publication échoue malgré tout : onglet Actions, « Tests et publication » à gauche, bouton **Run workflow**. Ne jamais utiliser « Re-run failed jobs », qui crée un doublon et fait échouer la publication.
+
 ## Vérifier en local
 
 `npm test` lance les tests. `npm run serve` ouvre le portail sur `http://localhost:8080` (le double clic sur `index.html` ne suffit pas : le navigateur bloque les modules hors serveur).

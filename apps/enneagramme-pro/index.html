@@ -36,7 +36,15 @@ import { joinAtelier } from '../../shared/hub-sdk.js';
 const SLUG = 'enneagramme-pro';   // doit être identique au code saisi dans le portail
 const APP_VERSION = 'v1';
 
-const atelier = await joinAtelier(SLUG);
+let atelier;
+try {
+  atelier = await joinAtelier(SLUG);
+} catch (e) {
+  document.body.classList.remove('locked');
+  document.getElementById('view').innerHTML =
+    '<div class="note"><span class="note-label">Connexion impossible</span>Vérifie le réseau puis recharge la page.</div>';
+  throw e;
+}
 document.body.classList.remove('locked');
 document.getElementById('back').href = atelier.hubUrl;
 document.getElementById('demo').hidden = !atelier.demo;
