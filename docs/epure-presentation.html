@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3EE">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Programme EPURE · Yann Fréhel</title>
+<script>(function(){try{var t=localStorage.getItem('atelier_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<!-- Charte commune à tout l'Atelier : aucune couleur n'est écrite dans cette page -->
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/hub.css">
+<style>
+  body.locked .shell { visibility: hidden; }
+  .back { font-size: 13px; font-weight: 500; color: var(--blue-txt); text-decoration: none; white-space: nowrap; }
+
+  /* Ouverture */
+  .hero { padding: 22px 18px 20px; }
+  .hero-shapes { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
+  .hero-shapes .shape { width: 14px; height: 14px; }
+  .hero-shapes .shape-triangle { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid var(--yellow); }
+  .hero-kicker { font-size: 12px; font-weight: 500; color: var(--text-3); }
+  .hero-title { font-size: 34px; font-weight: 600; line-height: 1.05; color: var(--blue-txt); margin: 4px 0 2px; }
+  .hero-sub { font-size: 14px; font-weight: 500; color: var(--red-txt); }
+  .hero-tagline { font-size: 21px; font-weight: 600; line-height: 1.25; margin: 16px 0 10px; }
+  .lead { font-family: var(--font-txt); font-size: 17px; line-height: 1.6; color: var(--text-2); }
+
+  /* Chiffres clés */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px; }
+  .stat strong { display: block; font-size: 28px; font-weight: 600; line-height: 1.1; }
+  .stat span { font-size: 12px; color: var(--text-3); }
+  .stat:nth-child(1) strong { color: var(--blue-txt); }
+  .stat:nth-child(2) strong { color: var(--red-txt); }
+  .stat:nth-child(3) strong { color: var(--yellow-txt); }
+  .stat:nth-child(4) strong { color: var(--green-txt); }
+
+  /* Texte courant */
+  .prose { font-family: var(--font-txt); font-size: 16px; line-height: 1.65; padding: 14px; }
+  .prose p + p { margin-top: 10px; }
+
+  /* Listes à puces carrées */
+  .list { list-style: none; padding: 4px 14px 14px; }
+  .list li { position: relative; padding: 8px 0 8px 18px; border-bottom: 1px solid var(--line); font-family: var(--font-txt); font-size: 15px; line-height: 1.5; }
+  .list li:last-child { border-bottom: none; }
+  .list li::before { content: ''; position: absolute; left: 0; top: 15px; width: 7px; height: 7px; background: var(--blue); }
+  .list.red li::before { background: var(--red); border-radius: 50%; }
+
+  /* Axes */
+  .axe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .axe-name { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
+  .axe-desc { font-family: var(--font-txt); font-size: 15px; line-height: 1.55; color: var(--text-2); margin: 8px 0 12px; }
+  .axe .filet { margin: 0; }
+
+  /* Modes */
+  .mode { display: grid; grid-template-columns: 32px 1fr; gap: 2px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .mode:last-child { border-bottom: none; }
+  .mode-n { grid-row: span 2; font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--blue-txt); }
+  .mode-t { font-size: 14px; font-weight: 600; }
+  .mode-d { font-family: var(--font-txt); font-size: 15px; line-height: 1.5; color: var(--text-2); }
+
+  /* Déroulé */
+  .etape { display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; }
+  .etape-n { font-size: 28px; font-weight: 600; line-height: 1; color: var(--blue-txt); padding-top: 2px; }
+  .etape:nth-child(2) .etape-n { color: var(--yellow-txt); }
+  .etape:nth-child(3) .etape-n { color: var(--red-txt); }
+  .etape:nth-child(4) .etape-n { color: var(--green-txt); }
+  .etape-when { font-size: 12px; font-weight: 500; color: var(--text-3); }
+  .etape-t { font-size: 17px; font-weight: 600; margin: 2px 0 6px; }
+  .etape-d { font-family: var(--font-txt); font-size: 15px; line-height: 1.6; }
+  .etape .list { padding: 6px 0 0; }
+
+  /* Niveaux de lecture */
+  .level-range { font-size: 24px; font-weight: 600; line-height: 1.1; }
+  .level-name { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; margin: 6px 0 4px; }
+  .level-d { font-family: var(--font-txt); font-size: 15px; line-height: 1.5; color: var(--text-2); }
+  .lv1 .level-range { color: var(--green-txt); }
+  .lv2 .level-range { color: var(--blue-txt); }
+  .lv3 .level-range { color: var(--yellow-txt); }
+  .lv4 .level-range { color: var(--red-txt); }
+
+  /* Appel final */
+  .cta { text-align: center; padding: 22px 18px; }
+  .cta-title { font-size: 21px; font-weight: 600; line-height: 1.25; }
+  .cta .lead { margin: 8px auto 16px; max-width: 460px; }
+  .cta .btn { display: inline-block; text-decoration: none; }
+  .closing { font-size: 14px; font-weight: 600; color: var(--red-txt); margin-top: 16px; }
+
+  /* Signature */
+  .sig { padding: 18px 4px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; }
+  .sig-name { font-size: 17px; font-weight: 600; }
+  .sig-motto { font-size: 12px; color: var(--text-3); }
+  .sig-contact { font-size: 12px; color: var(--text-2); line-height: 1.7; }
+  .sig-contact a { color: var(--blue-txt); text-decoration: none; }
+
+  .twocol { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .twocol { grid-template-columns: 1fr 1fr; }
+    .hero-title { font-size: 44px; }
+    .sig-contact { text-align: right; }
+  }
+
+  @media print {
+    .topnav, .banner, .cta .btn { display: none; }
+    .view { overflow: visible; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="locked">
+<div class="shell wide">
+  <header class="topnav">
+    <div class="brand">
+      <span class="brand-logo">EPURE<span class="shape shape-square"></span><span class="shape shape-triangle"></span><span class="shape shape-circle"></span></span>
+      <span class="brand-sub" id="app-sub">Élan du dirigeant</span>
+    </div>
+    <a class="back" id="back" href="../../">‹ Atelier</a>
+  </header>
+  <div class="banner" id="demo" hidden>Mode démonstration : Supabase n’est pas branché.</div>
+
+  <main class="view" id="view">
+
+    <!-- Ouverture -->
+    <div class="card hero">
+      <div class="hero-shapes"><span class="shape shape-square"></span><span class="shape shape-triangle"></span><span class="shape shape-circle"></span></div>
+      <div class="hero-kicker">Programme · Yann Fréhel</div>
+      <h1 class="hero-title">EPURE</h1>
+      <div class="hero-sub">Élan du dirigeant</div>
+      <div class="hero-tagline">Vous dirigez. Mais dans quel état ?</div>
+      <p class="lead">Un premier état des lieux de ce que vous portez comme dirigeant. Votre énergie, la clarté de votre cap, votre posture, votre façon de décider et le système qui vous entoure. Quinze minutes pour poser les choses à plat, un rapport immédiat et un échange pour en parler.</p>
+    </div>
+
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><strong>58</strong><span>affirmations</span></div>
+      <div class="stat"><strong>5</strong><span>axes de lecture</span></div>
+      <div class="stat"><strong>7</strong><span>modes de fonctionnement</span></div>
+      <div class="stat"><strong>15 min</strong><span>pour répondre</span></div>
+    </div>
+
+    <!-- 01 -->
+    <div class="section-title blue">Pourquoi EPURE</div>
+    <div class="card">
+      <div class="prose">
+        <p>Un dirigeant de TPE ou de PME passe ses journées à surveiller ses indicateurs. Trésorerie, carnet de commandes, marge, équipe. Le seul tableau de bord qu'il ne regarde presque jamais, c'est le sien. Or c'est souvent là que tout se joue. Une décision repoussée, une fatigue qui s'installe, un cap qui se brouille, et l'entreprise finit par en payer le prix.</p>
+        <p>EPURE part de la lucidité. On ne cherche pas à vous mettre une note ni à vous coller une étiquette. On regarde où en est votre élan, ce qui le nourrit et ce qui le freine, pour que vous puissiez piloter dans la durée plutôt qu'en mode survie.</p>
+      </div>
+    </div>
+    <div class="twocol" style="margin-top:10px">
+      <div class="card">
+        <div class="card-head blue">Pour qui</div>
+        <ul class="list">
+          <li>Dirigeants et dirigeantes de TPE et PME</li>
+          <li>Repreneurs et cédants en phase de transmission</li>
+          <li>Dirigeants qui sentent que quelque chose s'use sans savoir le nommer</li>
+          <li>Ceux qui décident seuls et veulent un regard extérieur avant de trancher</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head red">Ce que vous en retirez</div>
+        <ul class="list red">
+          <li>Une photographie claire de votre élan sur cinq axes</li>
+          <li>Ce qui vous porte et ce qui vous coûte, nommé sans détour</li>
+          <li>Une lecture croisée qui fait apparaître vos vrais leviers</li>
+          <li>Un échange de 30 minutes pour transformer le constat en décisions</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="section-title red">Les cinq axes</div>
+    <div class="card"><div class="prose">Chaque axe reçoit un score sur 100. Leur pondération donne le score EPURE global. L'énergie et la clarté pèsent davantage, parce que sans elles le reste ne tient pas longtemps.</div></div>
+    <div class="stack" style="margin-top:10px">
+      <div class="card axe"><div class="card-body">
+        <div class="axe-top"><span class="axe-name"><span class="shape shape-square"></span>Énergie</span><span class="tag blue">Poids 25 %</span></div>
+        <p class="axe-desc">Votre niveau de ressources au quotidien, votre capacité à récupérer, la charge mentale que vous portez et la façon dont vous repérez vos signaux d'alerte.</p>
+        <div class="filet red compact"><div class="filet-label">La question</div><div class="filet-text">Dirigez-vous avec de la marge ou en mode survie ?</div></div>
+      </div></div>
+      <div class="card axe"><div class="card-body">
+        <div class="axe-top"><span class="axe-name"><span class="shape shape-triangle"></span>Clarté</span><span class="tag yellow">Poids 25 %</span></div>
+        <p class="axe-desc">La netteté de votre cap, la place réelle de vos priorités dans votre agenda, ce que votre équipe en comprend et le sens que vous donnez à votre fonction.</p>
+        <div class="filet red compact"><div class="filet-label">La question</div><div class="filet-text">Votre équipe sait-elle où vous l'emmenez ?</div></div>
+      </div></div>
+      <div class="card axe"><div class="card-body">
+        <div class="axe-top"><span class="axe-name"><span class="shape shape-circle"></span>Posture</span><span class="tag red">Poids 20 %</span></div>
+        <p class="axe-desc">La façon dont vous occupez votre place de dirigeant, l'écart entre ce que vous montrez et ce que vous êtes, votre rapport au contrôle et votre sentiment de légitimité.</p>
+        <div class="filet red compact"><div class="filet-label">La question</div><div class="filet-text">Êtes-vous seul avec ce que vous portez ?</div></div>
+      </div></div>
+      <div class="card axe"><div class="card-body">
+        <div class="axe-top"><span class="axe-name"><span class="shape shape-diamond"></span>Décision</span><span class="tag">Poids 15 %</span></div>
+        <p class="axe-desc">La fluidité de vos arbitrages, leur cohérence avec vos valeurs et avec ce que vous voulez construire, et le prix que chaque décision vous coûte.</p>
+        <div class="filet red compact"><div class="filet-label">La question</div><div class="filet-text">Quelles décisions remettez-vous à plus tard ?</div></div>
+      </div></div>
+      <div class="card axe"><div class="card-body">
+        <div class="axe-top"><span class="axe-name"><span class="shape shape-ring"></span>Écosystème</span><span class="tag">Poids 15 %</span></div>
+        <p class="axe-desc">Ce que votre organisation vous donne ou vous prend, la clarté des responsabilités, la dynamique d'équipe et le temps passé à gérer les dysfonctionnements internes.</p>
+        <div class="filet red compact"><div class="filet-label">La question</div><div class="filet-text">Votre structure vous porte-t-elle ou vous épuise-t-elle ?</div></div>
+      </div></div>
+    </div>
+
+    <!-- 03 -->
+    <div class="section-title yellow">Sept modes de fonctionnement</div>
+    <div class="card"><div class="prose">En parallèle des scores, EPURE repère votre façon spontanée de fonctionner. Aucun mode n'est bon ou mauvais. Selon le contexte, il nourrit votre élan ou il le freine, et c'est précisément ce que le rapport met en évidence.</div></div>
+    <div class="card" style="margin-top:10px">
+      <div class="mode"><span class="mode-n">1</span><span class="mode-t">Ce qui vous met en mouvement</span><span class="mode-d">Attiré par ce que vous voulez construire, ou activé par ce que vous voulez éviter.</span></div>
+      <div class="mode"><span class="mode-n">2</span><span class="mode-t">Votre rapport aux émotions</span><span class="mode-d">Pleinement dans l'expérience, ou capable de prendre du recul sous pression.</span></div>
+      <div class="mode"><span class="mode-n">3</span><span class="mode-t">Votre source de confiance</span><span class="mode-d">Votre propre jugement d'abord, ou les signaux et retours de votre environnement.</span></div>
+      <div class="mode"><span class="mode-n">4</span><span class="mode-t">Votre façon d'avancer</span><span class="mode-d">Garder les options ouvertes, ou tenir un cadre et des étapes structurées.</span></div>
+      <div class="mode"><span class="mode-n">5</span><span class="mode-t">Votre niveau de lecture</span><span class="mode-d">Le sens global et la vue d'ensemble, ou le détail concret et la précision.</span></div>
+      <div class="mode"><span class="mode-n">6</span><span class="mode-t">Votre rythme d'action</span><span class="mode-d">Anticiper et initier, ou attendre que la situation se précise avant d'agir.</span></div>
+      <div class="mode"><span class="mode-n">7</span><span class="mode-t">Votre regard sur l'environnement</span><span class="mode-d">Repérer d'abord ce qui fonctionne et s'appuyer dessus, ou détecter d'abord les écarts et ce qui doit être corrigé.</span></div>
+    </div>
+
+    <!-- 04 -->
+    <div class="section-title blue">Le déroulé</div>
+    <div class="stack">
+      <div class="card"><div class="card-body etape">
+        <span class="etape-n">1</span>
+        <div><div class="etape-when">Étape 1 · 15 minutes</div><div class="etape-t">Le questionnaire</div>
+        <p class="etape-d">58 affirmations en ligne, sur ordinateur ou sur téléphone. Vous répondez sous un pseudo, seul votre email sert à l'envoi du rapport. Aucune bonne ou mauvaise réponse, juste ce qui est vrai pour vous aujourd'hui.</p></div>
+      </div></div>
+      <div class="card"><div class="card-body etape">
+        <span class="etape-n">2</span>
+        <div><div class="etape-when">Étape 2 · Immédiat</div><div class="etape-t">Votre rapport</div>
+        <p class="etape-d">Dès la dernière réponse, vous recevez votre rapport par email. Il comprend :</p>
+        <ul class="list">
+          <li>votre score EPURE global et la phrase qui le résume</li>
+          <li>votre niveau d'élan sur chacun des cinq axes</li>
+          <li>ce qui anime et ce qui freine votre élan, mode par mode</li>
+          <li>une lecture croisée avec ce qui vous porte, ce qui vous retient et le signal paradoxal de votre profil</li>
+          <li>une analyse rédigée en langage de dirigeant, sans jargon</li>
+        </ul></div>
+      </div></div>
+      <div class="card"><div class="card-body etape">
+        <span class="etape-n">3</span>
+        <div><div class="etape-when">Étape 3 · 30 minutes, sans engagement</div><div class="etape-t">L'échange</div>
+        <p class="etape-d">Un rendez-vous avec moi pour relire votre rapport ensemble. On regarde ce qui vous parle, ce qui vous surprend et ce que vous voulez en faire. Je vous propose ce rendez-vous une fois, par un seul message. Si vous ne donnez pas suite, je ne relance pas.</p></div>
+      </div></div>
+      <div class="card"><div class="card-body etape">
+        <span class="etape-n">4</span>
+        <div><div class="etape-when">Étape 4 · Si vous le décidez</div><div class="etape-t">L'accompagnement</div>
+        <p class="etape-d">Quand le constat appelle un travail de fond, on construit un accompagnement sur mesure à partir de vos résultats. Coaching individuel, travail sur la décision ou groupe de pairs dirigeants, selon ce que la situation demande vraiment.</p></div>
+      </div></div>
+    </div>
+
+    <!-- 05 -->
+    <div class="section-title red">Lire son score</div>
+    <div class="card"><div class="prose">Le score global situe votre élan à un instant donné. Il ne juge ni vos compétences ni votre valeur de dirigeant. Il indique où l'énergie circule et où elle bloque.</div></div>
+    <div class="twocol" style="margin-top:10px">
+      <div class="card lv1"><div class="card-body"><div class="level-range">80 à 100</div><div class="level-name"><span class="shape shape-square"></span>EPURE engagé</div><p class="level-d">Votre élan est disponible et circule. L'enjeu est de le préserver dans la durée.</p></div></div>
+      <div class="card lv2"><div class="card-body"><div class="level-range">60 à 79</div><div class="level-name"><span class="shape shape-triangle"></span>EPURE en mouvement</div><p class="level-d">L'élan est là, avec des zones plus fragiles qui méritent votre attention.</p></div></div>
+      <div class="card lv3"><div class="card-body"><div class="level-range">40 à 59</div><div class="level-name"><span class="shape shape-circle"></span>EPURE contraint</div><p class="level-d">Une partie de votre énergie part à compenser. Le pilotage commence à coûter cher.</p></div></div>
+      <div class="card lv4"><div class="card-body"><div class="level-range">0 à 39</div><div class="level-name"><span class="shape shape-ring"></span>EPURE en veille</div><p class="level-d">Votre élan cherche son second souffle. C'est le moment de vous faire accompagner.</p></div></div>
+    </div>
+
+    <!-- 06 -->
+    <div class="section-title yellow">Le cadre</div>
+    <div class="stack">
+      <div class="card"><div class="card-head blue">Un premier état des lieux</div><div class="card-text">EPURE repose sur un questionnement standardisé. C'est une base de travail et un point de départ, pas une vérité définitive sur vous. Seul l'échange permet d'en affiner la lecture.</div></div>
+      <div class="card"><div class="card-head red">Confidentialité</div><div class="card-text">Vous répondez sous pseudo. Vos réponses ne sont pas conservées dans une base de données. Le rapport est adressé à vous et à moi, à personne d'autre.</div></div>
+      <div class="card"><div class="card-head yellow">Un regard de terrain</div><div class="card-text">J'ai dirigé une entreprise du bâtiment pendant trente ans, je l'ai reprise puis cédée. EPURE est construit à partir de ce que j'ai vécu de l'intérieur, pas d'un modèle théorique.</div></div>
+    </div>
+
+    <!-- Appel final -->
+    <div class="card cta" style="margin-top:18px">
+      <div class="cta-title">Faites le point sur votre élan</div>
+      <p class="lead">Quinze minutes de questionnaire, un rapport immédiat, et si vous le souhaitez trente minutes pour en parler.</p>
+      <a class="btn btn-gold" href="https://epure-diagnostic.pages.dev" target="_blank" rel="noopener">Commencer le diagnostic</a>
+      <div class="closing">La suite vous appartient</div>
+    </div>
+
+    <footer class="sig">
+      <div><div class="sig-name">Yann Fréhel</div><div class="sig-motto">Décider seul. Décider juste.</div></div>
+      <div class="sig-contact">Coach de dirigeants certifié EMCC · Lyon<br>
+        <a href="https://www.yannfrehel.com" target="_blank" rel="noopener">yannfrehel.com</a> · <a href="mailto:yannfrehel@free.fr">yannfrehel@free.fr</a></div>
+    </footer>
+
+  </main>
+</div>
+
+<script type="module">
+import { joinAtelier } from '../../shared/hub-sdk.js';
+
+const SLUG = 'epure';   // identique au code saisi dans le portail
+const APP_VERSION = 'v2';
+
+let atelier;
+try {
+  atelier = await joinAtelier(SLUG);
+} catch (e) {
+  document.body.classList.remove('locked');
+  document.getElementById('view').insertAdjacentHTML('afterbegin',
+    '<div class="note" style="margin-bottom:10px"><span class="note-label">Connexion impossible</span>Vérifie le réseau puis recharge la page.</div>');
+  throw e;
+}
+document.body.classList.remove('locked');
+document.getElementById('back').href = atelier.hubUrl;
+document.getElementById('demo').hidden = !atelier.demo;
+document.getElementById('app-sub').textContent = 'Élan du dirigeant · ' + APP_VERSION;
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ async function buildServices() {
   const { SupabaseAuthService, SupabaseAppsRepository, SupabaseAccessRepository } = await import('./data/supabase-repositories.js');
   const client = await createSupabase(CONFIG);
   return {
-    auth: new SupabaseAuthService(client),
+    auth: new SupabaseAuthService(client, { codeDomain: CONFIG.CODE_EMAIL_DOMAIN }),
     apps: new SupabaseAppsRepository(client),
     access: new SupabaseAccessRepository(client),
   };

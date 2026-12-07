@@ -1,6 +1,6 @@
 # Atelier · portail des applis Yann Fréhel
 
-Un seul point d'entrée pour EPURE, TOPO, Ennéagramme Pro et les applis à venir. Une connexion unique, des droits par personne et par appli, une charte commune.
+Un seul point d'entrée pour EPURE, TOPO, Ennéagramme Pro et les applis à venir. Les clients s'y connectent avec un code utilisateur et un code secret remis par Yann Fréhel ; chaque appli ne s'ouvre qu'aux comptes autorisés ; les rapports partent par mail et ne sont conservés nulle part.
 
 ## Ce que fait le portail
 
@@ -35,9 +35,44 @@ Un seul point d'entrée pour EPURE, TOPO, Ennéagramme Pro et les applis à veni
 
 Connecte-toi, passe EPURE en « En service » dans Gestion, ouvre-la depuis l'accueil. Tu dois arriver sur la page réservée EPURE sans te reconnecter.
 
-## Inviter une personne
+## Accès des clients par codes
 
-Supabase > Authentication > Users > Invite user. La personne reçoit un e-mail, arrive sur le portail et choisit son mot de passe. Son compte apparaît dans l'onglet Accès : touche les applis à lui ouvrir.
+- Onglet **Accès** > **Nouvel accès client** : nom du client, son e-mail, les applis à lui ouvrir. L'Atelier génère un **code utilisateur** (6 caractères, ex. K7QM4P) et un **code secret** (ex. HX4M-9QTR-WK2P), affichés une seule fois. Bonne pratique : le code utilisateur par mail, le code secret par SMS.
+- Le client se connecte avec ces deux codes, en majuscules ou minuscules, avec ou sans tirets. Code secret perdu : **Nouveau code secret** sur sa fiche ; l'ancien cesse aussitôt de fonctionner.
+- L'e-mail du client n'est visible que de l'administrateur. Il sert uniquement à envoyer ses rapports : c'est le code utilisateur qui fait le lien.
+- **Supprimer** efface le compte, l'adresse et les droits du client.
+- L'administrateur se connecte avec son e-mail et son mot de passe, dans les mêmes champs.
+
+Techniquement, chaque compte client porte une adresse `<code>@acces.yannfrehel.com` qui ne reçoit jamais de mail ; la vraie adresse est dans la table `hub_contacts`, fermée à tous sauf à l'administrateur et aux fonctions serveur.
+
+## Rapports envoyés par mail (EPURE)
+
+Le diagnostic est calculé dans le navigateur, puis la fonction serveur `epure-rapport` :
+1. vérifie que le compte connecté a accès à EPURE ;
+2. contrôle le rapport reçu ;
+3. demande à Mistral un paragraphe d'analyse, à partir des scores seuls (facultatif) ;
+4. envoie le rapport à l'adresse liée au code du client, et une copie à Yann Fréhel.
+
+Rien n'est enregistré en base. Si Mistral ne répond pas, le rapport part sans le paragraphe.
+
+### Réglages à faire une fois (Supabase > Edge Functions > Secrets)
+
+| Réglage | Valeur |
+| --- | --- |
+| `RESEND_API_KEY` | clé d'API Resend (resend.com > API Keys) |
+| `MAIL_EXPEDITEUR` | `Yann Fréhel <atelier@yannfrehel.com>` (domaine validé chez Resend) |
+| `RAPPORT_COPIE` | ton adresse, qui reçoit la copie de chaque rapport |
+| `MISTRAL_API_KEY` | facultatif : clé de console.mistral.ai (offre Experiment gratuite) |
+
+Pour Resend : **Domains** > **Add domain** > `yannfrehel.com`, puis ajouter chez Wix (Domaines > Gérer les enregistrements DNS) les enregistrements indiqués, et attendre la validation.
+
+### Fonctions serveur
+
+`supabase/functions/hub-admin` (gestion des accès, réservée à l'administrateur) et `supabase/functions/epure-rapport`. Elles sont déployées sur le projet Supabase « atelier ». Tests : `deno test supabase/functions/tests/`.
+
+## Inviter une personne (administrateur uniquement)
+
+Pour un client, utiliser **Nouvel accès client** ci-dessus. L'invitation par Supabase (Authentication > Users > Invite user) ne sert plus que pour un second administrateur.
 
 ## Ajouter une appli
 

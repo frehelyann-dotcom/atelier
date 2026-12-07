@@ -15,6 +15,12 @@
 - Jamais la clé `service_role` dans le dépôt.
 - TOPO : anonymat total, dossiers identifiés par un numéro, contenu chiffré côté navigateur.
 
+## Accès et rapports
+- Les clients se connectent par code utilisateur et code secret (`src/domain/credentials.js`, identique à `supabase/functions/_shared/codes.ts`). Ne jamais afficher ni journaliser un code secret après sa création.
+- L'e-mail d'un client vit uniquement dans `hub_contacts`, lisible par l'administrateur et les fonctions serveur. Jamais dans le navigateur d'un client, jamais dans un rapport envoyé à une IA.
+- Un rapport n'est jamais stocké : calculé dans le navigateur, contrôlé et envoyé par une fonction serveur, puis oublié. Aucun contenu dans les journaux.
+- Toute création de compte passe par `hub-admin`, qui vérifie que l'appelant est administrateur.
+
 ## Design
 - Modèle de design YF : couleurs uniquement dans `css/tokens.css` (sauf écran de connexion), Poppins pour l'interface, Source Serif 4 pour le contenu.
 - Pas de capitales par CSS, pas de texte sous 11 px, pas d'ombre hors fenêtres flottantes.

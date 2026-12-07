@@ -1,18 +1,20 @@
 // Implémentation Supabase des trois interfaces du portail.
 // Les vues et le contrôleur n'en connaissent que les méthodes, jamais Supabase.
 //
-// AuthService      : currentUser, profile, signIn, signOut, sendReset, updatePassword, onRecovery
+// AuthService      : currentUser, profile, signIn(identifiant, secret), signOut, sendReset, updatePassword, onRecovery
 // AppsRepository   : list, save, remove
-// AccessRepository : listUsers, listGrants, grant, revoke
+// AccessRepository : listUsers, listGrants, grant, revoke,
+//                    createClient, resetSecret, updateClient, deleteClient (par la fonction serveur hub-admin)
+import { toSignIn } from '../domain/credentials.js';
 
 const APP_COLUMNS = 'id,slug,name,tagline,description,kind,url,shape,status,sort_order';
 
 const AUTH_MESSAGES = [
-  [/invalid login credentials/i, 'Adresse ou mot de passe incorrect.'],
-  [/email not confirmed/i, 'Adresse pas encore confirmée : ouvre le lien reçu par e-mail.'],
+  [/invalid login credentials/i, 'Code utilisateur ou code secret incorrect.'],
+  [/email not confirmed/i, 'Compte pas encore activé.'],
   [/password should be at least/i, 'Mot de passe trop court : 8 caractères au moins.'],
-  [/rate limit|too many/i, 'Trop de tentatives. Réessaie dans quelques minutes.'],
-  [/abort|fetch|network/i, 'Connexion impossible. Vérifie le réseau puis réessaie.'],
+  [/rate limit|too many/i, 'Trop de tentatives. Réessayez dans quelques minutes.'],
+  [/abort|fetch|network/i, 'Connexion impossible. Vérifiez le réseau puis réessayez.'],
 ];
 
 export function translateError(error) {
@@ -27,7 +29,7 @@ function unwrap({ data, error }) {
 }
 
 export class SupabaseAuthService {
-  constructor(client) { this.client = client; }
+  constructor(client, { codeDomain }) { this.client = client; this.codeDomain = codeDomain; }
 
   async currentUser() {
     const { data } = await this.client.auth.getSession();
@@ -37,11 +39,13 @@ export class SupabaseAuthService {
   async profile() {
     const user = await this.currentUser();
     if (!user) return null;
-    return unwrap(await this.client.from('hub_profiles').select('id,email,full_name,is_admin').eq('id', user.id).single());
+    return unwrap(await this.client.from('hub_profiles').select('id,email,full_name,is_admin,login_code').eq('id', user.id).single());
   }
 
-  async signIn(email, password) {
-    return unwrap(await this.client.auth.signInWithPassword({ email, password })).user;
+  async signIn(identifier, secret) {
+    const c = toSignIn(identifier, secret, this.codeDomain);
+    if (!c.ok) throw new Error(c.error);
+    return unwrap(await this.client.auth.signInWithPassword({ email: c.email, password: c.password })).user;
   }
 
   async signOut() { await this.client.auth.signOut(); }
@@ -83,7 +87,12 @@ export class SupabaseAccessRepository {
   constructor(client) { this.client = client; }
 
   async listUsers() {
-    return unwrap(await this.client.from('hub_profiles').select('id,email,full_name,is_admin').order('email'));
+    const [users, contacts] = await Promise.all([
+      this.client.from('hub_profiles').select('id,email,full_name,is_admin,login_code').order('full_name'),
+      this.client.from('hub_contacts').select('user_id,email'),
+    ]);
+    const byId = new Map(unwrap(contacts).map((c) => [c.user_id, c.email]));
+    return unwrap(users).map((u) => ({ ...u, contact_email: byId.get(u.id) ?? null }));
   }
 
   async listGrants() {
@@ -97,4 +106,20 @@ export class SupabaseAccessRepository {
   async revoke(userId, appId) {
     unwrap(await this.client.from('hub_app_access').delete().eq('user_id', userId).eq('app_id', appId));
   }
+
+  // ── Accès clients : passent par la fonction serveur, seule autorisée à créer des comptes ──
+  async #admin(body) {
+    const { data, error } = await this.client.functions.invoke('hub-admin', { body });
+    if (error) {
+      let message = 'Opération impossible pour le moment.';
+      try { message = (await error.context.json()).error ?? message; } catch { /* réponse non JSON */ }
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  createClient({ label, email, apps }) { return this.#admin({ action: 'create', label, email, apps }); }
+  resetSecret(userId) { return this.#admin({ action: 'reset_secret', user_id: userId }); }
+  updateClient(userId, { label, email }) { return this.#admin({ action: 'update', user_id: userId, label, email }); }
+  deleteClient(userId) { return this.#admin({ action: 'delete', user_id: userId }); }
 }

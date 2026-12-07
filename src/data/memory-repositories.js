@@ -1,13 +1,16 @@
 // Implémentation en mémoire des mêmes interfaces, pour le mode démonstration et les tests.
 // Aucune donnée n'est conservée : tout repart de zéro au rechargement.
+import { toSignIn, normalizeCode, normalizeSecret, ALPHABET } from '../domain/credentials.js';
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? `id-${Math.random().toString(36).slice(2)}`);
+const DOMAIN = 'acces.demo';
+const pick = (n) => Array.from({ length: n }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
 
 export const DEMO_SEED = Object.freeze({
   users: [
-    { id: 'u-admin', email: 'demo@atelier.local', full_name: 'Yann Fréhel', is_admin: true },
-    { id: 'u-cons1', email: 'consultant1@exemple.fr', full_name: 'Consultant 1', is_admin: false },
-    { id: 'u-client', email: 'dirigeant@exemple.fr', full_name: 'Dirigeant client', is_admin: false },
+    { id: 'u-admin', email: 'demo@atelier.local', full_name: 'Yann Fréhel', is_admin: true, login_code: null, contact_email: null, secret: null },
+    { id: 'u-cons1', email: `k7qm4p@${DOMAIN}`, full_name: 'Consultant TOPO', is_admin: false, login_code: 'K7QM4P', contact_email: 'consultant@exemple.fr', secret: 'HX4M9QTRWK2P' },
+    { id: 'u-client', email: `p3wd8n@${DOMAIN}`, full_name: 'Dirigeant client', is_admin: false, login_code: 'P3WD8N', contact_email: 'dirigeant@exemple.fr', secret: 'TT7KZ4MHQ2RN' },
   ],
   apps: [
     { id: 'a-epure', slug: 'epure', name: 'EPURE', tagline: 'Diagnostic du dirigeant', description: 'Bilan sur cinq axes : énergie, clarté, posture, décision, écosystème.', kind: 'internal', url: 'apps/epure/', shape: 'square', status: 'live', sort_order: 10 },
@@ -21,6 +24,7 @@ export const DEMO_SEED = Object.freeze({
 });
 
 const clone = (x) => structuredClone(x);
+const publicUser = ({ secret, ...u }) => clone(u);
 
 export class MemoryAuthService {
   constructor(users, { signedInId = null } = {}) {
@@ -28,11 +32,21 @@ export class MemoryAuthService {
     this.signedInId = signedInId;
   }
   async currentUser() { return this.users.find((u) => u.id === this.signedInId) ?? null; }
-  async profile() { const u = await this.currentUser(); return u ? clone(u) : null; }
-  async signIn(email) {
-    const u = this.users.find((x) => x.email === String(email).trim().toLowerCase()) ?? this.users[0];
+  async profile() { const u = await this.currentUser(); return u ? publicUser(u) : null; }
+  async signIn(identifier, secret) {
+    // Démonstration : l'adresse de démonstration ouvre l'administrateur avec n'importe quel mot de passe ;
+    // un client se connecte avec son vrai code et son vrai code secret.
+    if (String(identifier).includes('@')) {
+      const admin = this.users.find((u) => u.is_admin);
+      this.signedInId = admin.id;
+      return publicUser(admin);
+    }
+    const c = toSignIn(identifier, secret, DOMAIN);
+    if (!c.ok) throw new Error(c.error);
+    const u = this.users.find((x) => x.login_code === normalizeCode(identifier) && x.secret === c.password);
+    if (!u) throw new Error('Code utilisateur ou code secret incorrect.');
     this.signedInId = u.id;
-    return clone(u);
+    return publicUser(u);
   }
   async signOut() { this.signedInId = null; }
   async sendReset() {}
@@ -41,8 +55,14 @@ export class MemoryAuthService {
 }
 
 export class MemoryAppsRepository {
-  constructor(apps) { this.apps = apps; }
-  async list() { return clone(this.apps); }
+  // viewer() renvoie le compte connecté et ses droits : reproduit le filtre que fait la base en réel
+  constructor(apps, { viewer = null } = {}) { this.apps = apps; this.viewer = viewer; }
+  async list() {
+    const v = this.viewer?.();
+    if (!v?.user || v.user.is_admin) return clone(this.apps);
+    const mine = new Set(v.grants.filter((g) => g.user_id === v.user?.id).map((g) => g.app_id));
+    return clone(this.apps.filter((a) => ['live', 'beta'].includes(a.status) && mine.has(a.id)));
+  }
   async save(app) {
     if (this.apps.some((a) => a.slug === app.slug && a.id !== app.id)) throw new Error('Ce code d’appli existe déjà.');
     if (app.id) {
@@ -60,7 +80,7 @@ export class MemoryAppsRepository {
 
 export class MemoryAccessRepository {
   constructor(users, grants) { this.users = users; this.grants = grants; }
-  async listUsers() { return clone(this.users); }
+  async listUsers() { return this.users.map(publicUser); }
   async listGrants() { return clone(this.grants); }
   async grant(userId, appId, role = 'user') {
     if (!this.grants.some((g) => g.user_id === userId && g.app_id === appId)) this.grants.push({ user_id: userId, app_id: appId, role });
@@ -68,14 +88,53 @@ export class MemoryAccessRepository {
   async revoke(userId, appId) {
     this.grants.splice(0, this.grants.length, ...this.grants.filter((g) => !(g.user_id === userId && g.app_id === appId)));
   }
+
+  #client(id) {
+    const u = this.users.find((x) => x.id === id && x.login_code && !x.is_admin);
+    if (!u) throw new Error('Accès client introuvable.');
+    return u;
+  }
+  #newSecret() { const s = pick(12); return { stored: s, shown: s.match(/.{4}/g).join('-') }; }
+
+  async createClient({ label, email, apps = [] }) {
+    let code;
+    do { code = pick(6); } while (this.users.some((u) => u.login_code === code));
+    const s = this.#newSecret();
+    const id = uid();
+    this.users.push({ id, email: `${code.toLowerCase()}@${DOMAIN}`, full_name: label, is_admin: false, login_code: code, contact_email: email, secret: s.stored });
+    apps.forEach((a) => this.grants.push({ user_id: id, app_id: a, role: 'user' }));
+    return { user_id: id, code, secret: s.shown };
+  }
+  async resetSecret(id) {
+    const u = this.#client(id);
+    const s = this.#newSecret();
+    u.secret = s.stored;
+    return { user_id: id, code: u.login_code, secret: s.shown };
+  }
+  async updateClient(id, { label, email }) {
+    const u = this.#client(id);
+    u.full_name = label;
+    u.contact_email = email;
+    return { user_id: id };
+  }
+  async deleteClient(id) {
+    this.#client(id);
+    this.users.splice(0, this.users.length, ...this.users.filter((u) => u.id !== id));
+    this.grants.splice(0, this.grants.length, ...this.grants.filter((g) => g.user_id !== id));
+    return { user_id: id };
+  }
 }
 
 /** Jeu complet de services de démonstration, chacun sur une copie indépendante des données. */
 export function createDemoServices({ signedIn = false } = {}) {
   const seed = clone(DEMO_SEED);
+  const auth = new MemoryAuthService(seed.users, { signedInId: signedIn ? 'u-admin' : null });
+  const viewer = () => ({ user: seed.users.find((u) => u.id === auth.signedInId), grants: seed.grants });
   return {
-    auth: new MemoryAuthService(seed.users, { signedInId: signedIn ? 'u-admin' : null }),
-    apps: new MemoryAppsRepository(seed.apps),
+    auth,
+    apps: new MemoryAppsRepository(seed.apps, { viewer }),
     access: new MemoryAccessRepository(seed.users, seed.grants),
   };
 }
+
+export { normalizeSecret };

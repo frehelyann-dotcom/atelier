@@ -6,56 +6,785 @@
 <meta name="theme-color" content="#F7F3EE">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<title>EPURE · Yann Fréhel</title>
+<title>Diagnostic EPURE · Yann Fréhel</title>
 <script>(function(){try{var t=localStorage.getItem('atelier_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<!-- Charte commune à tout l'Atelier : une retouche dans tokens.css s'applique partout -->
+<!-- Charte commune à tout l'Atelier -->
 <link rel="stylesheet" href="../../css/tokens.css">
 <link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/hub.css">
 <style>
-  .back { font-size: 13px; font-weight: 500; color: var(--blue-txt); text-decoration: none; }
-  body.locked .shell { visibility: hidden; }
+/* ═══════════ Couche EPURE (uniquement des variables de tokens.css) ═══════════ */
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--black); font-family: var(--font-ui); font-size: 15px; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+.wrap-narrow { max-width: 560px; margin: 0 auto; }
+
+/* Accès et accueil */
+#intro.active { padding: calc(24px + var(--safe-top)) 20px 40px; }
+.intro-inner { max-width: 520px; margin: 0 auto; }
+.intro-deco-tri, .intro-deco-line, .intro-bg { display: none; }
+.intro-title { font-size: 28px; font-weight: 600; margin: 8px 0 4px; display: flex; align-items: center; gap: 8px; }
+.intro-title em { font-style: normal; }
+.intro-title::after { content: ''; width: 9px; height: 9px; background: var(--blue); margin-left: 4px; }
+.intro-eyebrow { font-size: 12px; font-weight: 500; color: var(--blue-txt); }
+.intro-subtitle { font-size: 13px; color: var(--text-3); margin-bottom: 14px; }
+.intro-desc { font-family: var(--font-txt); font-size: 19px; line-height: 1.5; margin: 12px 0 18px; padding-left: 12px; border-left: 3px solid var(--blue); }
+.intro-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.meta-item { font-size: 12px; background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue-txt); border-radius: var(--r-pill); padding: 4px 12px; }
+.intro-form { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+.form-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.form-input { width: 100%; background: var(--paper); color: var(--black); border: 1px solid var(--line-2); border-radius: var(--r-field); padding: 11px 12px; font: inherit; font-size: 15px; }
+.form-input:focus { border-color: var(--blue); outline: none; }
+.info-line { font-size: 12px; line-height: 1.6; color: var(--text-2); margin: 0 0 12px; }
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--text-2); margin-bottom: 12px; }
+.err { font-size: 12px; color: var(--red-txt); margin-bottom: 10px; display: none; }
+.btn-start, .btn-cta, .btn-send-rapport, .btn-nav { border-radius: var(--r-btn); font: inherit; font-size: 14px; font-weight: 500; padding: 12px 16px; cursor: pointer; border: 1px solid var(--line-2); background: var(--card); color: var(--black); text-decoration: none; display: inline-block; text-align: center; }
+.btn-start, .btn-nav.primary, .btn-cta { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.btn-start { width: 100%; }
+.btn-nav:disabled { opacity: .4; }
+
+/* Questionnaire */
+#questionnaire.active { display: flex; flex-direction: column; }
+.q-header { display: flex; justify-content: space-between; align-items: baseline; padding: calc(14px + var(--safe-top)) 16px 8px; background: var(--white); }
+.q-famille-name { font-weight: 600; font-size: 15px; }
+.q-progress-text { font-size: 12px; color: var(--text-3); }
+.progress-track { height: 5px; background: var(--line); }
+.progress-fill { height: 100%; background: var(--yellow); transition: width .3s; }
+.q-body { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 16px 14px 90px; }
+.question-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px; margin-bottom: 12px; }
+.q-number { font-size: 11px; font-weight: 500; color: var(--text-3); margin-bottom: 4px; }
+.q-text { font-family: var(--font-txt); font-size: 17px; line-height: 1.45; margin-bottom: 12px; }
+.likert-opts { display: flex; flex-direction: column; gap: 6px; }
+.likert-opt input, .ab-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.likert-opt label, .ab-opt { display: flex; gap: 10px; align-items: flex-start; position: relative; cursor: pointer; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-field); padding: 10px 12px; font-size: 14px; }
+.likert-opt input:checked + label, .ab-opt.selected { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.ab-opts { display: flex; flex-direction: column; gap: 8px; }
+.ab-letter { font-weight: 600; color: var(--yellow-txt); }
+.ab-opt.selected .ab-letter { color: var(--on-blue); }
+.ab-text { font-family: var(--font-txt); font-size: 15px; line-height: 1.4; }
+.q-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px calc(10px + var(--safe-bottom)); background: var(--white); border-top: 1px solid var(--line); }
+.nav-info { font-size: 12px; color: var(--text-3); }
+
+/* Résultats */
+.res-hero { max-width: 760px; margin: 0 auto; padding: calc(24px + var(--safe-top)) 20px 8px; }
+.res-hero-triangle, .res-hero-line { display: none; }
+.res-hero-eyebrow { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.res-hero-score { font-size: 72px; font-weight: 600; line-height: 1.05; color: var(--blue-txt); }
+.res-hero-qual { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.res-hero-phrase { font-family: var(--font-txt); font-size: 19px; line-height: 1.5; padding-left: 12px; border-left: 3px solid var(--yellow); }
+.res-precaution { background: var(--note-bg); border-left: 3px solid var(--yellow); border-radius: var(--r-field); padding: 12px 14px; margin-top: 16px; }
+.res-precaution-text { font-family: var(--font-txt); font-size: 14px; line-height: 1.5; color: var(--note-txt); }
+.res-body { max-width: 760px; margin: 0 auto; padding: 8px 14px 60px; }
+.res-section { margin-bottom: 22px; }
+.res-section-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin: 18px 0 10px; }
+.res-section-title::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--blue); }
+.res-section:nth-child(2) .res-section-title::before { background: var(--yellow); }
+.res-section:nth-child(3) .res-section-title::before { background: var(--red); }
+.res-section:nth-child(4) .res-section-title::before { background: var(--green); }
+.score-grid { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.score-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.score-name { font-weight: 500; font-size: 14px; min-width: 84px; }
+.score-track { flex: 1; min-width: 40px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 3px; }
+.score-pct { font-size: 12px; color: var(--text-2); min-width: 34px; text-align: right; }
+.score-badge { white-space: nowrap; font-size: 11px; font-weight: 500; border-radius: var(--r-pill); padding: 3px 10px; }
+.score-ecart { margin-top: 10px; font-size: 12px; color: var(--text-2); padding-left: 10px; border-left: 3px solid var(--line-2); }
+.elan-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 12px; color: var(--text-2); }
+.elan-legend-item { display: flex; align-items: center; gap: 6px; }
+.elan-grid { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 4px 14px; }
+.elan-row { display: grid; grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); }
+.elan-cell { padding: 12px 0; }
+.elan-cell.left { padding-right: 10px; text-align: right; }
+.elan-cell.right { padding-left: 10px; }
+.elan-tag { font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+.elan-tag.nourrit, .elan-text.nourrit { color: var(--green-txt); }
+.elan-tag.freine, .elan-text.freine { color: var(--red-txt); }
+.elan-tag.neutre, .elan-text.neutre { color: var(--blue-txt); }
+.elan-text { font-family: var(--font-txt); font-size: 14px; line-height: 1.5; }
+.signal-card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: var(--r-field); padding: 12px 14px; margin-bottom: 10px; }
+.signal-card.amp { border-left-color: var(--green); }
+.signal-card.tens { border-left-color: var(--red); }
+.signal-card.para { border-left-color: var(--blue); }
+.signal-type { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.signal-card.amp .signal-type { color: var(--green-txt); }
+.signal-card.tens .signal-type { color: var(--red-txt); }
+.signal-card.para .signal-type { color: var(--blue-txt); }
+.signal-text, .ai-text { font-family: var(--font-txt); font-size: 16px; line-height: 1.55; }
+.ai-block { background: var(--note-bg); color: var(--note-txt); border-left: 3px solid var(--yellow); border-radius: var(--r-field); padding: 14px; }
+.ai-loading { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ai-spinner { width: 16px; height: 16px; border: 2px solid var(--line-2); border-top-color: var(--blue); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cta-block { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px; text-align: center; margin-top: 8px; }
+.cta-title { font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+.cta-sub { font-family: var(--font-txt); font-size: 15px; line-height: 1.5; color: var(--text-2); margin: 0 0 14px; }
+.send-confirm { display: none; font-size: 12px; color: var(--green-txt); }
+.footer-note-text { font-size: 12px; color: var(--text-3); line-height: 1.6; padding: 6px 4px; }
+@media print { .q-nav, .cta-block, .btn-send-rapport, .send-confirm, .btn-cta { display: none !important; } body { background: #fff; } }
+
+
+/* Raccordement à l'Atelier */
+body.locked .screen { visibility: hidden; }
+.back-link { display: inline-block; font-size: 13px; font-weight: 500; color: var(--blue-txt); text-decoration: none; margin-bottom: 14px; }
+.demo-note { font-size: 12px; background: var(--note-bg); color: var(--note-txt); border-radius: var(--r-field); padding: 6px 10px; margin-bottom: 12px; }
+.q-error { display: none; margin: 0 0 12px; }
+.q-error.show { display: block; }
+.question-item.missing { border-color: var(--red); }
+.envoi-ok { color: var(--green-txt); font-weight: 500; }
+.envoi-ko { color: var(--red-txt); font-weight: 500; }
 </style>
 </head>
 <body class="locked">
-<div class="shell">
-  <header class="topnav">
-    <div class="brand">
-      <span class="brand-logo">EPURE<span class="shape shape-square"></span><span class="shape shape-triangle"></span><span class="shape shape-circle"></span></span>
-      <span class="brand-sub" id="app-sub">Diagnostic du dirigeant · v1</span>
+
+<!-- ACCUEIL -->
+<div id="intro" class="screen active">
+  <div class="intro-inner">
+    <a class="back-link" id="back" href="../../">‹ Atelier</a>
+    <div class="demo-note" id="demo" hidden>Mode démonstration : le compte rendu n’est pas envoyé.</div>
+    <h1 class="intro-title"><em>EPURE</em></h1>
+    <div class="intro-eyebrow">Diagnostic dirigeant</div>
+    <div class="intro-subtitle">Élan du dirigeant</div>
+    <p class="intro-desc">Vous dirigez. Mais dans quel état ? En quinze minutes, ce diagnostic dresse un premier état des lieux de votre élan de dirigeant sur cinq axes : énergie, clarté, posture, décision, écosystème. La suite vous appartient.</p>
+    <div class="intro-meta">
+      <div class="meta-item"><strong>58</strong> affirmations</div>
+      <div class="meta-item"><strong>5</strong> axes</div>
+      <div class="meta-item"><strong>15 min</strong></div>
     </div>
-    <a class="back" id="back" href="../../">‹ Atelier</a>
-  </header>
-  <div class="banner" id="demo" hidden>Mode démonstration : Supabase n’est pas branché.</div>
-  <main class="view" id="view"></main>
+    <div class="intro-form">
+      <p class="info-line">Vos réponses ne sont pas conservées. Elles servent à produire votre compte rendu, envoyé par mail à l’adresse associée à votre code, avec une copie à Yann Fréhel. Le paragraphe d’analyse est rédigé par une IA française qui ne reçoit que vos scores chiffrés, jamais votre nom ni votre adresse.</p>
+      <label class="consent"><input type="checkbox" id="user-consent" style="margin-top:2px;"> <span>J’ai compris et j’accepte que le compte rendu soit envoyé à mon adresse et à Yann Fréhel.</span></label>
+      <div id="form-error" class="err">Merci de cocher la case pour commencer.</div>
+      <button class="btn-start" onclick="startQuestionnaire()">Commencer le diagnostic →</button>
+    </div>
+  </div>
 </div>
 
-<script type="module">
-import { joinAtelier } from '../../shared/hub-sdk.js';
+<!-- QUESTIONNAIRE -->
+<div id="questionnaire" class="screen">
+  <div class="q-header">
+    <span class="q-famille-name" id="q-fam-label"></span>
+    <span class="q-progress-text" id="q-prog-text"></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="q-body"><div class="note q-error" id="q-error"></div><div id="q-body"></div></div>
+  <div class="q-nav">
+    <button class="btn-nav" id="btn-prev" onclick="prevBIOSE()" disabled>← Précédent</button>
+    <span class="nav-info" id="nav-info"></span>
+    <button class="btn-nav primary" id="btn-next" onclick="nextBIOSE()">Suivant →</button>
+  </div>
+</div>
 
-const SLUG = 'epure';   // doit être identique au code saisi dans le portail
-const APP_VERSION = 'v1';
+<!-- RÉSULTATS -->
+<div id="resultats" class="screen">
+  <div class="res-hero">
+    <div class="res-hero-triangle"></div>
+    <div class="res-hero-line"></div>
+    <div class="res-hero-eyebrow" id="hero-eyebrow">Diagnostic EPURE</div>
+    <div class="res-hero-score" id="hero-score">·</div>
+    <div class="res-hero-qual" id="hero-qual"></div>
+    <div class="res-hero-phrase" id="hero-phrase"></div>
+    <div class="res-precaution">
+      <div class="res-precaution-text">Ce diagnostic est une première approche fondée sur un questionnement standardisé. Il constitue une base de travail et un point de départ à l'analyse, non une vérité définitive. Seul un accompagnement personnalisé permet d'en affiner la lecture.</div>
+    </div>
+  </div>
+  <div class="res-body" id="res-body"></div>
+</div>
 
-let atelier;
-try {
-  atelier = await joinAtelier(SLUG);
-} catch (e) {
-  document.body.classList.remove('locked');
-  document.getElementById('view').innerHTML =
-    '<div class="note"><span class="note-label">Connexion impossible</span>Vérifie le réseau puis recharge la page.</div>';
-  throw e;
+<script>
+const FAMILLES_ORDER = ["Energie", "Clarte", "Posture", "Decision", "Ecosysteme"];
+
+const FAMILLES_META = {"Energie": {"label": "\u00c9nergie", "poids": 0.25}, "Clarte": {"label": "Clart\u00e9", "poids": 0.25}, "Posture": {"label": "Posture", "poids": 0.20}, "Decision": {"label": "D\u00e9cision", "poids": 0.15}, "Ecosysteme": {"label": "\u00c9cosyst\u00e8me", "poids": 0.15}};
+
+const QUESTIONS = [{"id": "E1", "type": "scale", "famille": "Energie", "q": "En ce moment, comment décririez-vous votre niveau d'énergie au quotidien ?", "opts": ["Épuisé", "Fatigué", "Correct", "Bon", "Plein d'élan"]}, {"id": "S3", "type": "scale", "famille": null, "mp": "Aller-Vers / S'éloigner-de", "pole": "left", "q": "Ce qui vous donne de l'énergie le matin, c'est plutôt...", "opts": ["Ce que je veux éviter", "Plutôt ce que je fuis", "Les deux", "Plutôt ce que je vise", "Ce que je veux construire"]}, {"id": "E6", "type": "scale", "famille": "Clarte", "q": "Votre cap pour les prochains mois vous semble-t-il clair ?", "opts": ["Totalement flou", "Peu clair", "Vaguement défini", "Assez clair", "Limpide"]}, {"id": "S5", "type": "ab", "famille": null, "mp": "Associé / Dissocié", "pole": "left", "q": "Face à une situation difficile dans votre organisation, vous...", "a": "Êtes pleinement dedans, ça vous affecte et vous mobilise.", "b": "Prenez de la hauteur, vous analysez avec recul."}, {"id": "E16", "type": "scale", "famille": "Decision", "q": "Vos décisions importantes se prennent-elles avec fluidité ?", "opts": ["Jamais, c'est pesant", "Rarement", "Parfois", "Souvent", "Toujours avec clarté"]}, {"id": "S9", "type": "ab", "famille": null, "mp": "Interne / Externe", "pole": "left", "q": "Quand vous doutez d'un choix stratégique, vous cherchez d'abord...", "a": "Ce que vous ressentez et pensez au fond de vous.", "b": "Des signaux extérieurs, données, avis, retours du terrain."}, {"id": "E11", "type": "scale", "famille": "Posture", "q": "Avez-vous le sentiment d'occuper pleinement votre place de dirigeant ?", "opts": ["Pas du tout", "Peu", "Partiellement", "La plupart du temps", "Pleinement"]}, {"id": "E11b", "type": "scale", "famille": "Posture", "q": "Ce que vous construisez dans cette fonction est-il aligné avec ce qui compte vraiment pour vous ?", "opts": ["Pas du tout", "Peu", "Partiellement", "Plutôt oui", "Totalement"]}, {"id": "S13", "type": "ab", "famille": null, "mp": "Options / Procédures", "pole": "left", "q": "Quand votre organisation traverse une période de turbulence, vous préférez...", "a": "Garder de la souplesse et vous adapter au fil de l'eau.", "b": "Définir un cadre clair et tenir un cap structuré."}, {"id": "E21", "type": "scale", "famille": "Ecosysteme", "q": "Votre organisation vous donne-t-elle de l'énergie ou vous en prend-elle ?", "opts": ["Elle m'épuise", "Plutôt consommateur", "Neutre", "Plutôt ressourçant", "Elle me porte"]}, {"id": "S17", "type": "ab", "famille": null, "mp": "Global / Détail", "pole": "left", "q": "Face à un problème dans votre entreprise, votre regard va d'abord vers...", "a": "Le sens global, ce que ça change pour la direction.", "b": "Les détails concrets, ce qui doit être réglé maintenant."}, {"id": "E2", "type": "scale", "famille": "Energie", "q": "Après une journée intense, avez-vous la capacité de récupérer rapidement ?", "opts": ["Jamais, je m'accumule", "Rarement", "Parfois", "Souvent", "Toujours"]}, {"id": "S21", "type": "ab", "famille": null, "mp": "Proactif / Réactif", "pole": "left", "q": "Face à une menace qui se profile dans votre secteur, vous...", "a": "Anticipez et agissez avant que ça s'impose à vous.", "b": "Attendez d'avoir suffisamment d'éléments avant d'agir."}, {"id": "E7", "type": "scale", "famille": "Clarte", "q": "Vos priorités réelles guident-elles concrètement votre emploi du temps ?", "opts": ["Jamais", "Rarement", "Parfois", "Souvent", "Constamment"]}, {"id": "S25", "type": "ab", "famille": null, "mp": "Matching / Mismatching", "pole": "left", "q": "En observant votre organisation, votre attention se porte d'abord sur...", "a": "Ce qui fonctionne bien et les ressources disponibles.", "b": "Ce qui dysfonctionne et les problèmes à résoudre."}, {"id": "E17", "type": "scale", "famille": "Decision", "q": "Avez-vous le sentiment de décider selon vos vraies valeurs, sans vous trahir ?", "opts": ["Rarement", "Peu souvent", "Parfois", "Souvent", "Toujours"]}, {"id": "S1", "type": "ab", "famille": null, "mp": "Aller-Vers / S'éloigner-de", "pole": "left", "q": "Quand vous prenez une décision importante, ce qui vous guide en premier c'est...", "a": "L'image de ce que vous voulez créer ou atteindre.", "b": "Ce que vous voulez éviter ou ne plus revivre."}, {"id": "E12", "type": "scale", "famille": "Posture", "q": "Vous arrive-t-il de jouer un rôle plutôt que d'être vous-même dans votre fonction ?", "opts": ["Constamment", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "S7", "type": "scale", "famille": null, "mp": "Associé / Dissocié", "pole": "right", "q": "Après une réunion conflictuelle, vous quittez la salle...", "opts": ["Encore dedans, ça continue de tourner", "Plutôt affecté", "Partagé", "Plutôt décroché", "Complètement apaisé"]}, {"id": "E22", "type": "scale", "famille": "Ecosysteme", "q": "Les rôles et responsabilités dans votre équipe sont-ils clairs pour tous ?", "opts": ["Totalement flous", "Peu clairs", "Partiellement définis", "Assez clairs", "Parfaitement définis"]}, {"id": "S11", "type": "scale", "famille": null, "mp": "Interne / Externe", "pole": "left", "q": "Pour évaluer si vous êtes sur la bonne voie, vous vous fiez plutôt...", "opts": ["Aux signaux extérieurs", "Plutôt à l'extérieur", "Les deux selon", "Plutôt à vous-même", "À votre conviction intérieure"]}, {"id": "E3", "type": "scale", "famille": "Energie", "q": "Ressentez-vous une surcharge mentale qui empiète sur votre capacité à penser clairement ?", "opts": ["Constamment", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "S15", "type": "scale", "famille": null, "mp": "Options / Procédures", "pole": "right", "q": "Dans votre façon de piloter, vous fonctionnez mieux...", "opts": ["En improvisant selon les situations", "Plutôt en souplesse", "Les deux selon le contexte", "Plutôt avec un cadre", "Avec des processus clairs et stables"]}, {"id": "E8", "type": "scale", "famille": "Clarte", "q": "Votre équipe comprend-elle clairement où vous l'emmenez ?", "opts": ["Pas du tout", "Peu", "Partiellement", "Plutôt oui", "Totalement"]}, {"id": "S19", "type": "scale", "famille": null, "mp": "Global / Détail", "pole": "left", "q": "Dans votre façon de diriger, vous opérez plutôt...", "opts": ["Dans le détail et le contrôle", "Plutôt dans le détail", "Les deux selon", "Plutôt en vue d'ensemble", "En vision globale et délégation"]}, {"id": "E18", "type": "scale", "famille": "Decision", "q": "Avez-vous tendance à remettre à plus tard des décisions importantes ?", "opts": ["Très souvent", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "S23", "type": "scale", "famille": null, "mp": "Proactif / Réactif", "pole": "left", "q": "Votre rythme naturel de pilotage est plutôt...", "opts": ["Je réagis aux situations", "Plutôt réactif", "Les deux selon", "Plutôt proactif", "J'anticipe et j'initie"]}, {"id": "E13", "type": "scale", "famille": "Posture", "q": "Avez-vous tendance à tout vouloir contrôler plutôt qu'à faire confiance ?", "opts": ["Constamment", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "S27", "type": "scale", "famille": null, "mp": "Matching / Mismatching", "pole": "left", "q": "En évaluant une nouvelle idée ou un projet, vous cherchez d'abord...", "opts": ["Les risques et ce qui pourrait poser problème", "Plutôt les obstacles", "Les deux", "Plutôt les opportunités", "Ce qui peut fonctionner et les atouts"]}, {"id": "E23", "type": "scale", "famille": "Ecosysteme", "q": "La dynamique de votre équipe est-elle un soutien ou un poids pour vous ?", "opts": ["Un vrai poids", "Plutôt un poids", "Neutre", "Plutôt un soutien", "Un vrai moteur"]}, {"id": "S4", "type": "ab", "famille": null, "mp": "Aller-Vers / S'éloigner-de", "pole": "left", "q": "Quand vous envisagez de changer quelque chose dans votre façon de diriger, c'est parce que...", "a": "Vous voyez clairement ce que vous voulez construire à la place.", "b": "Ce qui existe actuellement ne vous convient plus."}, {"id": "E4", "type": "scale", "famille": "Energie", "q": "Avez-vous l'impression de diriger avec les ressources nécessaires, ou en mode survie ?", "opts": ["En mode survie", "Très limité", "Correct", "Avec de la marge", "Avec de l'abondance"]}, {"id": "S6", "type": "ab", "famille": null, "mp": "Associé / Dissocié", "pole": "left", "q": "Quand un collaborateur est en difficulté, votre réaction naturelle est de...", "a": "Ressentir ce qu'il traverse et être touché par sa situation.", "b": "Analyser la situation avec du recul pour trouver la solution."}, {"id": "E9", "type": "scale", "famille": "Clarte", "q": "Avez-vous le sentiment de vous disperser sur trop de sujets à la fois ?", "opts": ["Constamment", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "S10", "type": "ab", "famille": null, "mp": "Interne / Externe", "pole": "left", "q": "Quand on remet en question votre approche, votre premier réflexe est de...", "a": "Vous en tenez compte, mais c'est votre propre jugement qui tranche.", "b": "Considérer sérieusement le retour si la source vous semble crédible."}, {"id": "E19", "type": "scale", "famille": "Decision", "q": "Vos décisions sont-elles alignées avec ce que vous voulez réellement construire ?", "opts": ["Rarement", "Peu souvent", "Parfois", "Souvent", "Toujours"]}, {"id": "E19b", "type": "scale", "famille": "Decision", "q": "Avez-vous le sentiment que ce que vous construisez aujourd'hui aura encore du sens dans cinq ans ?", "opts": ["Pas du tout", "Peu", "Je ne sais pas", "Plutôt oui", "Clairement"]}, {"id": "S14", "type": "ab", "famille": null, "mp": "Options / Procédures", "pole": "left", "q": "En lançant un nouveau projet stratégique, votre réflexe est de...", "a": "Explorer plusieurs voies possibles avant de choisir.", "b": "Définir une méthode claire et des étapes précises dès le départ."}, {"id": "E14", "type": "scale", "famille": "Posture", "q": "Vous sentez-vous seul dans votre rôle, sans suffisamment d'appui ou de reliance ?", "opts": ["Constamment", "Souvent", "Parfois", "Rarement", "Jamais"]}, {"id": "E14b", "type": "scale", "famille": "Posture", "q": "Avez-vous l'espace pour ressentir et exprimer ce que vous portez vraiment dans cette fonction ?", "opts": ["Jamais", "Rarement", "Parfois", "Souvent", "Toujours"]}, {"id": "S18", "type": "ab", "famille": null, "mp": "Global / Détail", "pole": "left", "q": "Quand vous préparez une décision stratégique, vous commencez par...", "a": "Cadrer le sens global et l'enjeu avant de rentrer dans les détails.", "b": "Rassembler les données précises et analyser les éléments concrets."}, {"id": "E24", "type": "scale", "famille": "Ecosysteme", "q": "La structure de votre organisation reflète-t-elle réellement ce que vous voulez accomplir ?", "opts": ["Pas du tout", "Peu", "Partiellement", "Plutôt oui", "Totalement"]}, {"id": "S22", "type": "ab", "famille": null, "mp": "Proactif / Réactif", "pole": "left", "q": "Vous percevez une opportunité stratégique. Vous...", "a": "Vous positionnez rapidement, quitte à ajuster en marchant.", "b": "Prenez le temps d'évaluer avant de vous engager."}, {"id": "E5", "type": "scale", "famille": "Energie", "q": "Avez-vous conscience de vos signaux d'alerte quand votre énergie s'épuise ?", "opts": ["Jamais, je m'en aperçois trop tard", "Rarement", "Parfois", "Souvent", "Toujours clairement"]}, {"id": "E5b", "type": "scale", "famille": "Energie", "q": "Comment décririez-vous votre état émotionnel dans votre quotidien de dirigeant en ce moment ?", "opts": ["Épuisé", "Tendu", "Correct", "Stable", "Pleinement vivant"]}, {"id": "S26", "type": "ab", "famille": null, "mp": "Matching / Mismatching", "pole": "left", "q": "On vous présente un plan d'action. Votre premier mouvement est de...", "a": "Repérer ce qui est solide et ce qui peut fonctionner.", "b": "Identifier les failles et ce qui risque de poser problème."}, {"id": "E10", "type": "scale", "famille": "Clarte", "q": "Votre raison profonde d'être dans cette fonction est-elle claire pour vous ?", "opts": ["Absente", "Floue", "En construction", "Assez claire", "Limpide"]}, {"id": "E10b", "type": "scale", "famille": "Clarte", "q": "Ce que vous faites au quotidien dans votre fonction a-t-il encore du sens pour vous ?", "opts": ["Plus du tout", "Peu", "Parfois", "Souvent", "Pleinement"]}, {"id": "S2", "type": "ab", "famille": null, "mp": "Aller-Vers / S'éloigner-de", "pole": "left", "q": "En définissant vos objectifs annuels, votre point de départ naturel c'est...", "a": "Ce que vous voulez atteindre et construire cette année.", "b": "Ce que vous ne voulez plus subir ou répéter."}, {"id": "E20", "type": "scale", "famille": "Decision", "q": "Le coût de vos décisions (énergie dépensée, stress) vous semble-t-il proportionnel ?", "opts": ["Très disproportionné", "Souvent trop élevé", "Parfois", "Plutôt proportionnel", "Toujours raisonnable"]}, {"id": "S8", "type": "ab", "famille": null, "mp": "Associé / Dissocié", "pole": "left", "q": "En analysant vos propres erreurs de jugement...", "a": "Vous les revivez pour mieux comprendre ce qui s'est passé.", "b": "Vous les analysez avec détachement comme si c'était un cas d'école."}, {"id": "E15", "type": "scale", "famille": "Posture", "q": "Votre légitimité de dirigeant est-elle quelque chose que vous ressentez clairement ?", "opts": ["Jamais", "Rarement", "Par moments", "Souvent", "Toujours"]}, {"id": "S12", "type": "ab", "famille": null, "mp": "Interne / Externe", "pole": "left", "q": "Vous vous apprêtez à prendre une décision difficile. Vous êtes prêt quand...", "a": "Votre conviction intérieure est là, même sans consensus autour de vous.", "b": "Des personnes de confiance ont validé votre direction."}, {"id": "E25", "type": "scale", "famille": "Ecosysteme", "q": "Passez-vous une part significative de votre temps à gérer des dysfonctionnements internes ?", "opts": ["Presque tout mon temps", "Beaucoup trop", "Parfois", "Peu", "Rarement, l'organisation tourne bien"]}, {"id": "S16", "type": "ab", "famille": null, "mp": "Options / Procédures", "pole": "left", "q": "Un nouveau défi sans cadre prédéfini se présente. Vous ressentez...", "a": "De la liberté, un espace à explorer et à inventer.", "b": "Un inconfort, vous avez besoin de balises pour être efficace."}, {"id": "S20", "type": "ab", "famille": null, "mp": "Global / Détail", "pole": "left", "q": "En situation d'urgence, vous focalisez naturellement sur...", "a": "Le message essentiel et la direction à tenir.", "b": "Les actions concrètes et les détails à régler immédiatement."}, {"id": "S24", "type": "ab", "famille": null, "mp": "Proactif / Réactif", "pole": "left", "q": "Quand le marché ou votre secteur évolue rapidement, vous...", "a": "Prenez position avant que la situation vous y oblige.", "b": "Laissez les choses se clarifier avant d'adapter votre cap."}, {"id": "S28", "type": "ab", "famille": null, "mp": "Matching / Mismatching", "pole": "left", "q": "En faisant le bilan d'une période difficile, vous vous concentrez d'abord sur...", "a": "Ce qui a tenu, les réussites et les apprentissages positifs.", "b": "Ce qui a dysfonctionné et ce qu'il faut corriger."}];
+
+
+const MP_PAIRS = {
+  "Aller-Vers / S'éloigner-de": ["Aller-Vers","S'éloigner-de"],
+  "Associé / Dissocié": ["Associé","Dissocié"],
+  "Interne / Externe": ["Interne","Externe"],
+  "Options / Procédures": ["Options","Procédures"],
+  "Global / Détail": ["Global","Détail"],
+  "Proactif / Réactif": ["Proactif","Réactif"],
+  "Matching / Mismatching": ["Matching","Mismatching"]
+};
+
+
+const MP_READABLE = {
+  "Aller-Vers / S'éloigner-de": {
+    label: "Moteur d'action",
+    left:  { nom: "Attiré par les opportunités", desc: "Vous avancez parce que quelque chose vous attire, un objectif, un projet, une vision. C'est un moteur positif et durable." },
+    right: { nom: "Activé par les problèmes", desc: "Vous vous mobilisez d'abord face à ce qui ne va pas, ce qu'il faut corriger ou éviter. Moteur puissant à court terme, mais énergivore sur la durée." }
+  },
+  "Associé / Dissocié": {
+    label: "Rapport aux émotions",
+    left:  { nom: "Connecté à ce que vous ressentez", desc: "Vos émotions sont des signaux que vous captez et intégrez. Vous êtes pleinement présent dans vos expériences." },
+    right: { nom: "Capacité à prendre du recul", desc: "Vous analysez les situations avec distance. Atout pour décider sous pression, à condition de rester connecté aux personnes." }
+  },
+  "Interne / Externe": {
+    label: "Source de confiance",
+    left:  { nom: "Vous vous faites confiance", desc: "Votre boussole est intérieure. Vous décidez à partir de votre propre jugement, sans avoir besoin de validation externe." },
+    right: { nom: "Sensible aux retours extérieurs", desc: "Vous cherchez des signaux dans votre environnement pour valider vos choix. Adaptabilité réelle, mais peut fragiliser l'ancrage en période d'incertitude." }
+  },
+  "Options / Procédures": {
+    label: "Style de fonctionnement",
+    left:  { nom: "Vous aimez explorer les possibles", desc: "Vous fonctionnez mieux quand les options restent ouvertes. Créativité naturelle, mais le moment de trancher peut être difficile." },
+    right: { nom: "Vous avancez par étapes structurées", desc: "Vous êtes à l'aise avec des processus clairs et des méthodes éprouvées. Fiabilité opérationnelle forte." }
+  },
+  "Global / Détail": {
+    label: "Niveau de lecture",
+    left:  { nom: "Vous pensez en vue d'ensemble", desc: "Vous saisissez d'abord les grandes tendances, les systèmes, le sens global. Le risque : perdre de vue les réalités terrain." },
+    right: { nom: "Vous êtes attentif aux détails", desc: "Vous repérez ce que les autres ratent. Précision et rigueur naturelles, au risque parfois de perdre la hauteur de vue." }
+  },
+  "Proactif / Réactif": {
+    label: "Rythme de passage à l'action",
+    left:  { nom: "Vous initiez et anticipez", desc: "Vous agissez avant que les situations s'imposent à vous. Énergie et tempo forts, à canaliser pour ne pas brusquer l'environnement." },
+    right: { nom: "Vous attendez avant d'agir", desc: "Vous laissez les situations se préciser avant d'intervenir. Prudence et discernement, mais risque de subir le tempo plutôt que de le définir." }
+  },
+  "Matching / Mismatching": {
+    label: "Regard sur l'environnement",
+    left:  { nom: "Vous repérez ce qui fonctionne", desc: "Vous cherchez d'abord ce qui est cohérent, ce qui va dans le bon sens. Facilitateur naturel, attention à ne pas minimiser les signaux d'alerte." },
+    right: { nom: "Vous détectez les écarts et contradictions", desc: "Votre œil va naturellement vers ce qui cloche, ce qui peut être amélioré. Précieux pour la performance, pesant si appliqué à tout et à tous." }
+  },
+  "Passé / Futur": {
+    label: "Ancrage temporel",
+    left:  { nom: "Ancré dans l'expérience", desc: "Vous vous appuyez sur ce qui a déjà fonctionné, sur l'histoire construite. Sagesse pratique, vigilance face aux situations réellement inédites." },
+    right: { nom: "Tourné vers le futur", desc: "Vous pensez et décidez en fonction de ce que vous voulez construire. Projection naturelle, veillez à ne pas perdre de vue les réalités immédiates." }
+  }
+};
+
+const LABEL_LIKERT = ['Pas du tout','Peu','Parfois','Plutôt oui','Oui','Tout à fait'];
+
+let answers = {};
+let currentPageIdx = 0;
+const PAGE_SIZE = 8;
+let currentFamScores = {};
+let currentNomFichier = '';
+let currentDiagText = '';
+let currentMpData = {};
+
+let sending = false;
+function getNomDiag() { return 'EPURE'; }
+
+
+function startQuestionnaire() {
+  const ok = document.getElementById('user-consent').checked;
+  document.getElementById('form-error').style.display = ok ? 'none' : 'block';
+  if (!ok) return;
+  _show('questionnaire');
+  renderPage(0);
 }
-document.body.classList.remove('locked');
-document.getElementById('back').href = atelier.hubUrl;
-document.getElementById('demo').hidden = !atelier.demo;
-document.getElementById('app-sub').textContent = 'Diagnostic du dirigeant · ' + APP_VERSION;
 
-// À partir d'ici : le code propre à l'appli.
-// atelier.supabase.from('<prefixe>_dossiers').select() ne renverra que ce que la RLS autorise.
-document.getElementById('view').innerHTML =
-  '<div class="card"><div class="card-head blue">Emplacement réservé à EPURE</div>' +
-  '<div class="card-text" id="msg"></div></div>';
-document.getElementById('msg').textContent = 'Raccordement au portail vérifié (rôle : ' + atelier.role + '). Remplace cette page par l’appli EPURE en gardant le bloc joinAtelier en tête de script.';
+function show(id) { _show(id); }
+function _show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderPage(idx) {
+  currentPageIdx = idx;
+  document.getElementById('q-error').classList.remove('show');
+  const total = QUESTIONS.length;
+  const pageCount = Math.ceil(total / PAGE_SIZE);
+  const start = idx * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, total);
+  const qs = QUESTIONS.slice(start, end);
+
+  // Alternance couleurs Bauhaus : jaune / rouge / bleu
+  const pageColors = ['q-page-yellow', 'q-page-red', 'q-page-blue'];
+  const pageColor = pageColors[idx % 3];
+  const qScreen = document.getElementById('questionnaire');
+  qScreen.classList.remove('q-page-yellow', 'q-page-red', 'q-page-blue');
+  qScreen.classList.add(pageColor);
+
+  document.getElementById('q-fam-label').textContent = 'Diagnostic ' + getNomDiag();
+  document.getElementById('q-prog-text').textContent = `Questions ${start+1} à ${end} sur ${total}`;
+  document.getElementById('prog-fill').style.width = `${Math.round((start/total)*100)}%`;
+  document.getElementById('nav-info').textContent = `Page ${idx+1} / ${pageCount}`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').textContent = end >= total ? 'Voir mon diagnostic' : 'Suivant →';
+
+  const container = document.getElementById('q-body');
+  container.innerHTML = qs.map((q, i) => {
+    const qIdx = start + i;
+    const saved = answers[qIdx];
+
+    if (q.type === 'scale') {
+      const opts = (q.opts || ['1','2','3','4','5']).map((lbl, v) => {
+        const val = v + 1;
+        const chk = saved === val ? 'checked' : '';
+        return `<div class="likert-opt"><input type="radio" name="q${qIdx}" id="q${qIdx}v${val}" value="${val}" ${chk} onchange="setAns(${qIdx},${val})"><label for="q${qIdx}v${val}">${lbl}</label></div>`;
+      }).join('');
+      return `<div class="question-item">
+        <div class="q-number">Question ${qIdx+1}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="likert-wrap">
+          <div class="likert-opts">${opts}</div>
+        </div>
+      </div>`;
+    } else {
+      const chkA = saved === 'a' ? 'checked' : '';
+      const chkB = saved === 'b' ? 'checked' : '';
+      return `<div class="question-item">
+        <div class="q-number">Question ${qIdx+1}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="ab-opts">
+          <label class="ab-opt ${saved==='a'?'selected':''}">
+            <input type="radio" name="q${qIdx}" value="a" ${chkA} onchange="setAns(${qIdx},'a');this.closest('.ab-opts').querySelectorAll('.ab-opt').forEach(el=>el.classList.remove('selected'));this.closest('.ab-opt').classList.add('selected')">
+            <span class="ab-letter">A</span>
+            <span class="ab-text">${q.a}</span>
+          </label>
+          <label class="ab-opt ${saved==='b'?'selected':''}">
+            <input type="radio" name="q${qIdx}" value="b" ${chkB} onchange="setAns(${qIdx},'b');this.closest('.ab-opts').querySelectorAll('.ab-opt').forEach(el=>el.classList.remove('selected'));this.closest('.ab-opt').classList.add('selected')">
+            <span class="ab-letter">B</span>
+            <span class="ab-text">${q.b}</span>
+          </label>
+        </div>
+      </div>`;
+    }
+  }).join('');
+  window.scrollTo(0,0);
+}
+
+function isPageComplete(idx) {
+  const start = idx * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, QUESTIONS.length);
+  for (let i = start; i < end; i++) {
+    if (answers[i] === undefined) return false;
+  }
+  return true;
+}
+
+function setAns(idx, val) { answers[idx] = val; }
+
+function nextBIOSE() {
+  if (!isPageComplete(currentPageIdx)) {
+    const start = currentPageIdx * PAGE_SIZE;
+    const end = Math.min(start + PAGE_SIZE, QUESTIONS.length);
+    let first = -1;
+    for (let i = start; i < end; i++) { if (answers[i] === undefined) { first = i; break; } }
+    const box = document.getElementById('q-error');
+    box.textContent = 'Merci de répondre à toutes les questions de la page' + (first >= 0 ? ' (question ' + (first + 1) + ' sans réponse).' : '.');
+    box.classList.add('show');
+    document.querySelectorAll('.question-item').forEach((el, k) => el.classList.toggle('missing', answers[start + k] === undefined));
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const pageCount = Math.ceil(QUESTIONS.length / PAGE_SIZE);
+  if (currentPageIdx >= pageCount - 1) { showResultats(); return; }
+  renderPage(currentPageIdx + 1);
+}
+
+function prevBIOSE() {
+  if (currentPageIdx > 0) renderPage(currentPageIdx - 1);
+}
+
+// ── CALCUL DES SCORES ──
+function computeScores() {
+  const famScores = {};
+  FAMILLES_ORDER.forEach(f => { famScores[f] = 0; });
+  const famCounts = {};
+  FAMILLES_ORDER.forEach(f => { famCounts[f] = 0; });
+
+  QUESTIONS.forEach((q, i) => {
+    if (!q.famille) return;
+    const raw = answers[i];
+    if (raw === undefined) return;
+    let v;
+    if (q.type === 'scale') {
+      v = (raw - 1) / 4;
+    } else {
+      v = raw === 'a' ? 1 : 0;
+    }
+    famScores[q.famille] = (famScores[q.famille] || 0) + v;
+    famCounts[q.famille] = (famCounts[q.famille] || 0) + 1;
+  });
+
+  const pct = {};
+  FAMILLES_ORDER.forEach(f => {
+    const cnt = famCounts[f] || 1;
+    pct[f] = Math.round((famScores[f] / cnt) * 100);
+  });
+  return pct;
+}
+
+function computeEPURE(famScores) {
+  let score = 0;
+  FAMILLES_ORDER.forEach(f => {
+    const meta = FAMILLES_META[f];
+    if (meta) score += (famScores[f] || 0) * meta.poids;
+  });
+  return Math.round(score);
+}
+
+function computeMPs() {
+  // Pour chaque mode : chaque réponse est ramenée entre 0 et 1 vers le pôle de gauche
+  // (une question dont le pôle est "right" est retournée), puis on fait la moyenne.
+  // Un répondant entièrement d'un côté obtient donc 100 %, un répondant partagé 50 %.
+  const acc = {};
+  Object.keys(MP_PAIRS).forEach(mp => { acc[mp] = { sum: 0, n: 0 }; });
+  QUESTIONS.forEach((q, i) => {
+    if (q.famille || !MP_PAIRS[q.mp]) return;
+    const raw = answers[i];
+    if (raw === undefined) return;
+    const norm = q.type === 'scale' ? (raw - 1) / 4 : (raw === 'a' ? 1 : 0);
+    acc[q.mp].sum += q.pole === 'right' ? 1 - norm : norm;
+    acc[q.mp].n++;
+  });
+  const result = {};
+  Object.entries(acc).forEach(([mp, d]) => {
+    const leftPct = d.n > 0 ? Math.round((d.sum / d.n) * 100) : 50;
+    result[mp] = { leftPct, rightPct: 100 - leftPct, pair: MP_PAIRS[mp] };
+  });
+  return result;
+}
+
+function signalFlags() {
+  const get = id => { const i = QUESTIONS.findIndex(q => q.id === id); return i >= 0 ? answers[i] : undefined; };
+  return { sens: get('E10b'), etat: get('E5b'), temps: get('E19b'), emo: get('E14b') };
+}
+
+function showResultats() {
+  show('resultats');
+  const famScores = computeScores();
+  const mpData = computeMPs();
+  currentFamScores = famScores;
+  currentMpData = mpData;
+  const global = computeEPURE(famScores);
+
+  document.getElementById('hero-eyebrow').textContent = 'Diagnostic ' + getNomDiag();
+  document.getElementById('hero-score').textContent = global;
+  const nd = getNomDiag();
+  const qual = global >= 80 ? {t:nd+' engagé', c:'var(--green-txt)'} :
+               global >= 60 ? {t:nd+' en mouvement', c:'var(--green-txt)'} :
+               global >= 40 ? {t:nd+' contraint', c:'var(--yellow-txt)'} :
+                              {t:nd+' en veille', c:'var(--red-txt)'};
+  const qualEl = document.getElementById('hero-qual');
+  qualEl.textContent = qual.t;
+  qualEl.style.color = qual.c;
+
+  const sortedFams = FAMILLES_ORDER.slice().sort((a,b) => famScores[b]-famScores[a]);
+  const topFam = sortedFams[0];
+  const botFam = sortedFams[sortedFams.length-1];
+  document.getElementById('hero-phrase').textContent = buildHeroPhrase(famScores, mpData, topFam, botFam, global);
+
+  let html = buildScoresSection(famScores, topFam, botFam);
+  html += buildElanSection(mpData);
+  html += buildSignalSection(famScores, mpData, topFam, botFam);
+  html += buildAISection();
+  html += buildCTASection();
+  html += '<div class="footer-note"><div class="footer-note-text">Ce diagnostic est un premier état des lieux, fondé sur un questionnement standardisé. Il pointe des zones de force et des pistes à explorer, pas des vérités définitives. Les résultats sont une photographie partielle à un instant donné. Seul un accompagnement personnalisé permet d\'en approfondir et d\'en valider la lecture.</div></div>';
+  document.getElementById('res-body').innerHTML = html;
+
+  sendToServer(famScores, mpData, global);
+}
+
+function buildHeroPhrase(famScores, mpData, topFam, botFam, global) {
+  const topLabel = FAMILLES_META[topFam] ? FAMILLES_META[topFam].label : topFam;
+  const botLabel = FAMILLES_META[botFam] ? FAMILLES_META[botFam].label : botFam;
+  const sensIdx  = QUESTIONS.findIndex(q => q.id === 'E10b');
+  const etatIdx  = QUESTIONS.findIndex(q => q.id === 'E5b');
+  const sensScore = sensIdx >= 0 ? answers[sensIdx] : undefined;
+  const etatEmo   = etatIdx  >= 0 ? answers[etatIdx]  : undefined;
+  const sensFaible = sensScore !== undefined && sensScore <= 2;
+  const etatBas   = etatEmo  !== undefined && etatEmo  <= 2;
+  if (global >= 70 && !sensFaible && !etatBas) return topLabel + ' est votre terrain le plus solide. Votre élan est vivant et ancré dans ce que vous voulez construire.';
+  if (global >= 70 && sensFaible) return 'Votre pilotage est solide. Ce qui mérite attention, c\'est la question du sens, ce que vous faites a-t-il encore du sens pour vous ?';
+  if (global >= 50 && etatBas) return 'Votre élan est présent mais votre état émotionnel mérite attention. C\'est souvent le premier signal avant que le reste s\'effrite.';
+  if (global >= 50) return 'Votre élan est présent mais inégal. ' + botLabel + ' mérite votre attention. C\'est souvent là que le sens et l\'énergie se perdent en premier.';
+  return 'Votre élan cherche son second souffle. ' + botLabel + ' est le signal le plus fort. Et derrière, souvent, une question de sens.';
+}
+
+function getDominantPoles(mpData) {
+  return Object.entries(mpData).map(([mp, d]) => {
+    const dom = d.leftPct >= d.rightPct ? d.pair[0] : d.pair[1];
+    const strength = Math.max(d.leftPct, d.rightPct) / 100;
+    return { mp, pole: dom, strength };
+  }).sort((a,b) => b.strength - a.strength);
+}
+
+function domainWord(pct) {
+  if (pct >= 80) return ['Ancré','color-mix(in srgb, var(--green) 16%, transparent)','var(--green-txt)'];
+  if (pct >= 65) return ['Vivant','color-mix(in srgb, var(--blue) 14%, transparent)','var(--blue-txt)'];
+  if (pct >= 50) return ['Actif','color-mix(in srgb, var(--blue) 14%, transparent)','var(--blue-txt)'];
+  if (pct >= 35) return ['En construction','color-mix(in srgb, var(--yellow) 22%, transparent)','var(--yellow-txt)'];
+  return ['En veille','color-mix(in srgb, var(--red) 14%, transparent)','var(--red-txt)'];
+}
+
+function barColor(pct) {
+  if (pct >= 65) return 'var(--green)';
+  if (pct >= 50) return 'var(--blue)';
+  if (pct >= 35) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function buildEcartPhrase(famScores, topFam, botFam) {
+  const tLabel = FAMILLES_META[topFam] ? FAMILLES_META[topFam].label : topFam;
+  const bLabel = FAMILLES_META[botFam] ? FAMILLES_META[botFam].label : botFam;
+  const ecart = famScores[topFam] - famScores[botFam];
+  return ecart >= 30
+    ? `Écart de ${ecart} points entre ${tLabel} et ${bLabel}. Votre élan est concentré, pas encore équilibré.`
+    : `Votre élan est distribué de façon relativement homogène sur les cinq domaines.`;
+}
+
+function buildScoresSection(famScores, topFam, botFam) {
+  const rows = FAMILLES_ORDER.map(f => {
+    const pct = famScores[f] || 0;
+    const label = FAMILLES_META[f] ? FAMILLES_META[f].label : f;
+    const [word, bg, col] = domainWord(pct);
+    return `<div class="score-row">
+      <span class="score-name">${label}</span>
+      <div class="score-track"><div class="score-bar" style="width:${pct}%;background:${barColor(pct)}"></div></div>
+      <span class="score-pct">${pct}%</span>
+      <span class="score-badge" style="background:${bg};color:${col};">${word}</span>
+    </div>`;
+  }).join('');
+  const ecartPhrase = buildEcartPhrase(famScores, topFam, botFam);
+  return `<div class="res-section">
+    <div class="res-section-title">Vitalité par domaine</div>
+    <div class="score-grid">${rows}</div>
+    <div class="score-ecart">${ecartPhrase}</div>
+  </div>`;
+}
+
+const MP_ELAN = {
+  "Aller-Vers / S\'éloigner-de": {
+    left:  ['nourrit', 'Votre élan avance vers ce que vous voulez créer. C\'est un moteur solide et durable.'],
+    right: ['freine',  'Votre élan réagit à ce que vous fuyez plutôt qu\'à ce que vous visez. C\'est efficace mais épuisant.']
+  },
+  "Associé / Dissocié": {
+    left:  ['nourrit', 'Vous êtes pleinement dans l\'expérience. Votre élan est connecté au réel et aux personnes.'],
+    right: ['freine',  'Votre recul analytique préserve votre élan sous pression, mais peut vous éloigner de ce qui vous anime vraiment.']
+  },
+  "Interne / Externe": {
+    left:  ['nourrit', 'Votre élan vient de l\'intérieur. Vous n\'attendez pas qu\'on vous valide pour avancer.'],
+    right: ['neutre',  'Vous vous appuyez sur les signaux extérieurs pour vous orienter. C\'est utile, à condition que ça ne fragilise pas votre cap.']
+  },
+  "Options / Procédures": {
+    left:  ['neutre',  'Votre élan aime l\'espace ouvert et les possibles. Il peut s\'essouffler quand il faut choisir et clore.'],
+    right: ['freine',  'Un cadre structuré vous libère. Sans lui, votre élan cherche un chemin qui n\'existe pas encore.']
+  },
+  "Global / Détail": {
+    left:  ['nourrit', 'Votre élan pense en vision d\'ensemble. Il donne du sens avant de descendre dans l\'action.'],
+    right: ['neutre',  'Votre précision naturelle est une force opérationnelle. Elle peut peser quand il s\'agit de prendre de la hauteur.']
+  },
+  "Proactif / Réactif": {
+    left:  ['nourrit', 'Vous créez le tempo plutôt que de le subir. Votre élan initie et anticipe.'],
+    right: ['freine',  'Votre élan attend que les situations se précisent. Il peut laisser passer des fenêtres qui ne reviennent pas.']
+  },
+  "Matching / Mismatching": {
+    left:  ['nourrit', 'Vous repérez ce qui fonctionne et vous appuyez dessus. Votre élan construit sur le solide.'],
+    right: ['freine',  'Votre œil va naturellement à ce qui cloche. Précieux pour progresser, épuisant quand ce regard se retourne sur vous.']
+  }
+};
+const MP_TITRES = {
+  "Aller-Vers / S\'éloigner-de": "Ce qui vous met en mouvement",
+  "Associé / Dissocié":          "Votre rapport aux émotions",
+  "Interne / Externe":           "Votre source de confiance",
+  "Options / Procédures":        "Votre façon d\'avancer",
+  "Global / Détail":             "Votre niveau de lecture",
+  "Proactif / Réactif":          "Votre rythme d\'action",
+  "Matching / Mismatching":      "Votre regard sur l\'environnement"
+};
+
+function buildElanSection(mpData) {
+  const legend = '<div class="elan-legend">'
+    + '<div class="elan-legend-item"><div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;"></div>Nourrit l\'élan</div>'
+    + '<div class="elan-legend-item"><div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;"></div>Freine l\'élan</div>'
+    + '<div class="elan-legend-item"><div style="width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;"></div>Neutre selon le contexte</div>'
+    + '</div>';
+  const rows = Object.entries(mpData).map(([mp, d]) => {
+    const def = MP_ELAN[mp];
+    if (!def) return '';
+    const lDom = d.leftPct >= d.rightPct;
+    const lSide = lDom ? def.left : def.right;
+    const rSide = lDom ? def.right : def.left;
+    const dotBg = lSide[0] === 'nourrit' ? 'var(--green)' : lSide[0] === 'freine' ? 'var(--red)' : 'var(--blue)';
+    const titre = MP_TITRES[mp] || '';
+    const tagLabel = t => t === 'nourrit' ? 'Nourrit' : t === 'freine' ? 'Freine' : 'Neutre';
+    return '<div style="border-bottom:0.5px solid var(--line);">'
+      + '<div style="font-size:11px;font-weight:500;color:var(--text-3);padding:10px 0 4px;border-top:0.5px solid var(--line);">' + titre + '</div>'
+      + '<div class="elan-row" style="border-bottom:none;">'
+      + '<div class="elan-cell left">'
+      + '<div class="elan-tag ' + lSide[0] + '">' + tagLabel(lSide[0]) + '</div>'
+      + '<div class="elan-text ' + lSide[0] + '">' + lSide[1] + '</div>'
+      + '</div>'
+      + '<div style="display:flex;align-items:center;justify-content:center;padding:14px 0;">'
+      + '<div style="width:8px;height:8px;border-radius:50%;background:' + dotBg + ';flex-shrink:0;"></div>'
+      + '</div>'
+      + '<div class="elan-cell right">'
+      + '<div class="elan-tag ' + rSide[0] + '">' + tagLabel(rSide[0]) + '</div>'
+      + '<div class="elan-text ' + rSide[0] + '">' + rSide[1] + '</div>'
+      + '</div></div></div>';
+  }).join('');
+  return '<div class="res-section">'
+    + '<div class="res-section-title">Ce qui anime et freine votre \u00e9lan</div>'
+    + legend
+    + '<div class="elan-grid">' + rows + '</div>'
+    + '</div>';
+}
+
+function signalTexts(famScores, mpData, topFam, botFam) {
+  const topLabel = FAMILLES_META[topFam] ? FAMILLES_META[topFam].label : topFam;
+  const botLabel = FAMILLES_META[botFam] ? FAMILLES_META[botFam].label : botFam;
+  const topPct = famScores[topFam] || 0;
+  const botPct = famScores[botFam] || 0;
+  const moteur  = mpData["Aller-Vers / S\'éloigner-de"];
+  const reactif = mpData["Proactif / Réactif"];
+  const lDomMoteur = moteur  && moteur.leftPct  >= moteur.rightPct;
+  const lDomReact  = reactif && reactif.leftPct >= reactif.rightPct;
+
+  const sensIdx  = QUESTIONS.findIndex(q => q.id === 'E10b');
+  const etatIdx  = QUESTIONS.findIndex(q => q.id === 'E5b');
+  const tempsIdx = QUESTIONS.findIndex(q => q.id === 'E19b');
+  const emoIdx   = QUESTIONS.findIndex(q => q.id === 'E14b');
+  const sensScore  = sensIdx  >= 0 ? answers[sensIdx]  : undefined;
+  const etatScore  = etatIdx  >= 0 ? answers[etatIdx]  : undefined;
+  const tempsScore = tempsIdx >= 0 ? answers[tempsIdx] : undefined;
+  const emoScore   = emoIdx   >= 0 ? answers[emoIdx]   : undefined;
+  const sensFaible = sensScore  !== undefined && sensScore  <= 2;
+  const etatBas    = etatScore  !== undefined && etatScore  <= 2;
+  const tempsFou   = tempsScore !== undefined && tempsScore <= 2;
+  const emoFerme   = emoScore   !== undefined && emoScore   <= 2;
+
+  const ampText = topPct >= 70
+    ? `${topLabel} à ${topPct}%, c\'est votre zone de puissance. Votre élan y est pleinement mobilisé. Elle mérite d\'être consciente, pas seulement performante.`
+    : `Votre élan est distribué de façon équilibrée sur les cinq dimensions. Aucune ne tire vraiment vers le bas. La question est : laquelle pourrait tirer vers le haut ?`;
+
+  const tensText = botPct < 45
+    ? `${botLabel} à ${botPct}%, c\'est le signal le plus fort de ce profil. Pas un défaut de capacité. Un signe que l\'élan ne circule plus librement ici.`
+    : `${botLabel} est la dimension où votre élan est le moins disponible. C\'est souvent là que se jouent les décisions les plus structurantes.`;
+
+  let paraText;
+  if (sensFaible && etatBas) {
+    paraText = 'Deux signaux se croisent ici : le sens de ce que vous faites semble s\'être fragilisé, et votre état émotionnel le confirme à sa façon. Ces deux indicateurs ensemble méritent une attention sérieuse.';
+  } else if (sensFaible) {
+    paraText = 'Votre pilotage tient. Mais la question du sens est là, en fond. Ce que vous construisez a-t-il encore du sens pour vous ? C\'est souvent cette question-là qui précède les grandes réorientations.';
+  } else if (etatBas || emoFerme) {
+    paraText = 'Votre état émotionnel dans cette fonction mérite attention. Ce n\'est pas un signal à minimiser. C\'est souvent le premier indicateur que quelque chose a besoin d\'être regardé.';
+  } else if (tempsFou) {
+    paraText = 'Ce que vous construisez aujourd\'hui vous semble incertain sur le temps long. C\'est un signal de fond, pas une alerte, mais une question qui mérite d\'être posée avec un regard extérieur.';
+  } else if (!lDomMoteur && lDomReact) {
+    paraText = 'Vous attendez que les situations s\'imposent, mais votre moteur fonctionne à l\'évitement. Votre élan réagit plutôt qu\'il n\'initie. C\'est précisément là que réside le levier.';
+  } else if (topPct - botPct >= 35) {
+    paraText = `${topPct - botPct} points d\'écart entre votre dimension forte et votre zone d\'attention. Votre élan est puissant dans un registre, quasi absent dans l\'autre. Ce déséquilibre dit quelque chose d\'important sur ce qui vous coûte vraiment.`;
+  } else {
+    paraText = 'Votre profil est plus cohérent qu\'il n\'y paraît. Les nuances sont dans les détails, et c\'est justement là qu\'un accompagnement apporte le plus.';
+  }
+
+  return { ampText, tensText, paraText };
+}
+
+function buildSignalSection(famScores, mpData, topFam, botFam) {
+  const t = signalTexts(famScores, mpData, topFam, botFam);
+  return `<div class="res-section">
+    <div class="res-section-title">Lecture croisée, ce que ce profil dit vraiment</div>
+    <div class="signal-card amp"><div class="signal-type">Ce qui porte votre élan</div><div class="signal-text">${t.ampText}</div></div>
+    <div class="signal-card tens"><div class="signal-type">Ce qui retient votre élan</div><div class="signal-text">${t.tensText}</div></div>
+    <div class="signal-card para"><div class="signal-type">Le signal à regarder</div><div class="signal-text">${t.paraText}</div></div>
+  </div>`;
+}
+
+function buildAISection() {
+  return `<div class="res-section">
+    <div class="res-section-title">Votre compte rendu</div>
+    <div class="ai-block" id="ai-block">
+      <div id="ai-loading" class="ai-loading"><div class="ai-spinner"></div><span>Envoi de votre compte rendu…</span></div>
+      <div id="ai-text" class="ai-text" style="display:none;"></div>
+    </div>
+  </div>`;
+}
+
+function buildCTASection() {
+  return `<div class="cta-block">
+    <div class="cta-title">Ce premier état des lieux mérite d'être approfondi</div>
+    <p class="cta-sub">Les signaux identifiés ici sont des points de départ. Pour convenir d'un échange de 30 minutes, répondez simplement au mail de votre compte rendu.</p>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <button class="btn-send-rapport" onclick="window.print()">Imprimer mon rapport</button>
+    </div>
+  </div>`;
+}
+
+/** Rapport complet, tel qu'il est affiché : c'est ce contenu, et lui seul, qui part dans le mail. */
+function buildRapport(famScores, mpData, global) {
+  const sorted = FAMILLES_ORDER.slice().sort((a, b) => famScores[b] - famScores[a]);
+  const topFam = sorted[0], botFam = sorted[sorted.length - 1];
+  const t = signalTexts(famScores, mpData, topFam, botFam);
+  return {
+    global,
+    qualification: document.getElementById('hero-qual').textContent,
+    phrase: buildHeroPhrase(famScores, mpData, topFam, botFam, global),
+    domaines: FAMILLES_ORDER.map(f => ({ nom: FAMILLES_META[f].label, pct: famScores[f] || 0, niveau: domainWord(famScores[f] || 0)[0] })),
+    ecart: buildEcartPhrase(famScores, topFam, botFam),
+    modes: Object.entries(mpData).filter(([mp]) => MP_ELAN[mp]).map(([mp, d]) => {
+      const def = MP_ELAN[mp];
+      const lDom = d.leftPct >= d.rightPct;
+      const dom = lDom ? def.left : def.right, autre = lDom ? def.right : def.left;
+      return { titre: MP_TITRES[mp], dominant: { effet: dom[0], texte: dom[1] }, autre: { effet: autre[0], texte: autre[1] } };
+    }),
+    lecture: [
+      { type: 'Ce qui porte votre élan', texte: t.ampText },
+      { type: 'Ce qui retient votre élan', texte: t.tensText },
+      { type: 'Le signal à regarder', texte: t.paraText },
+    ],
+    mp: Object.fromEntries(Object.entries(mpData).map(([k, d]) => [k, { l: d.leftPct, r: d.rightPct }])),
+    signaux: signalFlags(),
+  };
+}
+
+async function sendToServer(famScores, mpData, global) {
+  if (sending) return;
+  sending = true;
+  const loadEl = document.getElementById('ai-loading');
+  const textEl = document.getElementById('ai-text');
+  loadEl.style.display = 'flex'; textEl.style.display = 'none';
+  const done = (html) => { loadEl.style.display = 'none'; textEl.style.display = 'block'; textEl.innerHTML = html; };
+  try {
+    const atelier = window.ATELIER;
+    if (!atelier || atelier.demo) {
+      await new Promise(r => setTimeout(r, 400));
+      done('<span class="envoi-ok">Démonstration : en service, le compte rendu partirait maintenant par mail.</span>');
+      return;
+    }
+    const rapport = buildRapport(famScores, mpData, global);
+    const { data, error } = await atelier.supabase.functions.invoke('epure-rapport', { body: { rapport } });
+    if (error) {
+      let msg = 'Le compte rendu n\'a pas pu être envoyé.';
+      try { msg = (await error.context.json()).error || msg; } catch (e) { /* réponse non JSON */ }
+      throw new Error(msg);
+    }
+    const statut = data.envoye
+      ? '<span class="envoi-ok">Votre compte rendu vient de vous être envoyé par mail.</span>'
+      : data.sansAdresse
+        ? '<span class="envoi-ko">Aucune adresse n\'est associée à votre code. Imprimez ce rapport et prévenez Yann Fréhel.</span>'
+        : '<span class="envoi-ko">Le mail n\'a pas pu partir. Imprimez ce rapport ou réessayez plus tard.</span>';
+    done(statut + (data.texte ? '<br><br>' + escapeHtml(data.texte) : ''));
+  } catch (e) {
+    done(escapeHtml(e.message + ' Vos résultats restent affichés ci-dessus.') +
+      '<br><br><button class="btn-send-rapport" onclick="sending=false;sendToServer(currentFamScores,currentMpData,computeEPURE(currentFamScores))">Réessayer</button>');
+  } finally { sending = false; }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+</script>
+<script type="module">
+// Raccordement à l'Atelier : session et droit d'accès vérifiés avant d'afficher quoi que ce soit.
+import { joinAtelier } from '../../shared/hub-sdk.js';
+try {
+  const atelier = await joinAtelier('epure');
+  window.ATELIER = atelier;
+  document.getElementById('back').href = atelier.hubUrl;
+  document.getElementById('demo').hidden = !atelier.demo;
+} catch (e) {
+  document.getElementById('intro').insertAdjacentHTML('afterbegin', '<div class="note" style="margin:12px 20px">Connexion impossible. Vérifiez le réseau puis rechargez la page.</div>');
+  document.querySelector('#intro .btn-start').disabled = true;
+} finally {
+  document.body.classList.remove('locked');
+}
 </script>
 </body>
 </html>

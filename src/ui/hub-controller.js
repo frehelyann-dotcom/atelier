@@ -7,7 +7,9 @@ import { buildCatalog } from '../domain/catalog.js';
 import { buildAccessMatrix } from '../domain/access-matrix.js';
 import { catalogView } from './views/catalog-view.js';
 import { manageView, appFormView } from './views/manage-view.js';
-import { accessView } from './views/access-view.js';
+import { accessView, clientFormView, credentialsView } from './views/access-view.js';
+import { validateClientForm } from '../domain/client-form.js';
+import { credentialsText } from '../domain/credentials.js';
 import { passwordView } from './views/password-view.js';
 
 const ADMIN_ROUTES = new Set(['manage', 'access']);
@@ -21,7 +23,7 @@ export class HubController {
     this.demo = demo;
     this.win = win;
     this.doc = win.document;
-    this.state = { route: 'catalog', query: '', profile: null, appsCache: [], editing: null, confirmDelete: false, refused: '' };
+    this.state = { route: 'catalog', query: '', profile: null, appsCache: [], usersCache: [], grantsCache: [], editing: null, confirmDelete: false, confirmDeleteId: null, credentials: null, refused: '' };
     const params = new URLSearchParams(win.location.search);
     this.next = params.get('next');
     this.state.refused = params.get('refus') ?? '';
@@ -49,8 +51,8 @@ export class HubController {
     this.$('about-version').textContent = `Version ${APP_VERSION}${this.demo ? ' · démonstration' : ''}`;
     this.$('demo-banner').hidden = !this.demo;
     this.$('login-help').textContent = this.demo
-      ? 'Mode démonstration : n’importe quelle adresse ouvre le compte administrateur.'
-      : 'Accès sur invitation de Yann Fréhel.';
+      ? 'Démonstration : demo@atelier.local avec n’importe quel mot de passe, ou le client P3WD8N / TT7K-Z4MH-Q2RN.'
+      : 'Votre code utilisateur et votre code secret vous ont été remis par Yann Fréhel.';
   }
 
   showLogin() {
@@ -114,8 +116,8 @@ export class HubController {
     }
     if (route === 'access') {
       const [users, apps, grants] = await Promise.all([this.access.listUsers(), this.apps.list(), this.access.listGrants()]);
-      this.state.appsCache = apps;
-      return accessView(buildAccessMatrix(users, apps, grants));
+      Object.assign(this.state, { appsCache: apps, usersCache: users, grantsCache: grants });
+      return accessView(buildAccessMatrix(users, apps, grants), { confirmDeleteId: this.state.confirmDeleteId });
     }
     this.state.appsCache = await this.apps.list();
     return this.catalogHtml();
@@ -139,6 +141,7 @@ export class HubController {
     this.state.editing = null;
     this.state.confirmDelete = false;
     this.state.passwordMode = null;
+    this.state.credentials = null;
   }
 
   openAppForm(app = {}, errors = {}) {
@@ -156,7 +159,7 @@ export class HubController {
     const email = this.$('login-email').value.trim();
     const password = this.$('login-pass').value;
     const out = this.$('login-error');
-    if (!email || (!password && !this.demo)) { out.textContent = 'Renseigne l’adresse et le mot de passe.'; return; }
+    if (!email || !password) { out.textContent = 'Saisissez votre code utilisateur et votre code secret.'; return; }
     out.textContent = '';
     try {
       await this.auth.signIn(email, password);
@@ -168,7 +171,7 @@ export class HubController {
   async forgot() {
     const email = this.$('login-email').value.trim();
     const out = this.$('login-error');
-    if (!email) { out.textContent = 'Saisis d’abord ton adresse e-mail.'; return; }
+    if (!email.includes('@')) { out.textContent = 'Code secret perdu : demandez-en un nouveau à Yann Fréhel.'; return; }
     try {
       await this.auth.sendReset(email, this.win.location.origin + this.win.location.pathname);
       out.textContent = 'Si ce compte existe, un lien vient de partir par e-mail.';
@@ -232,6 +235,73 @@ export class HubController {
     } catch (e) { this.openPassword(this.state.passwordMode, e.message); }
   }
 
+  // ── Accès clients ────────────────────────────────────────────────
+  userById(id) { return this.state.usersCache.find((u) => u.id === id); }
+
+  openClientForm(client = null, errors = {}, opts = {}) {
+    this.openSheet(clientFormView(client, this.state.appsCache, errors, opts));
+  }
+
+  async saveClient(form) {
+    const raw = {
+      user_id: form.querySelector('[name=user_id]')?.value || null,
+      label: form.querySelector('[name=label]').value,
+      email: form.querySelector('[name=email]').value,
+      apps: [...form.querySelectorAll('[name=apps]:checked')].map((i) => i.value),
+    };
+    const { ok, value, errors } = validateClientForm(raw);
+    const draft = { id: raw.user_id, label: raw.label, email: raw.email, apps: raw.apps };
+    if (!ok) return this.openClientForm(draft, errors);
+    this.openClientForm(draft, {}, { busy: true });
+    try {
+      if (raw.user_id) {
+        await this.access.updateClient(raw.user_id, value);
+        this.closeSheet();
+        this.toast('Accès modifié.');
+      } else {
+        const res = await this.access.createClient(value);
+        this.showCredentials({ label: value.label, code: res.code, secret: res.secret });
+      }
+      await this.go('access');
+      if (this.state.credentials) this.openSheet(credentialsView(this.state.credentials));
+    } catch (e) {
+      this.openClientForm(draft, { _global: e.message });
+    }
+  }
+
+  showCredentials({ label, code, secret, renewed = false }) {
+    const url = new URL('./', this.win.location.href).href;
+    this.state.credentials = { label, code, secret, renewed, url };
+    this.openSheet(credentialsView(this.state.credentials));
+  }
+
+  async resetSecret(id) {
+    const u = this.userById(id);
+    if (!u) return;
+    const res = await this.safe(() => this.access.resetSecret(id));
+    if (res) this.showCredentials({ label: u.full_name, code: res.code, secret: res.secret, renewed: true });
+  }
+
+  async deleteClient(id, button) {
+    if (button.dataset.confirm !== 'true') {
+      this.state.confirmDeleteId = id;
+      return this.go('access');
+    }
+    this.state.confirmDeleteId = null;
+    const ok = await this.safe(() => this.access.deleteClient(id));
+    if (ok) this.toast('Accès supprimé, avec l’adresse et les droits du client.');
+    await this.go('access');
+  }
+
+  async copyCredentials() {
+    const c = this.state.credentials;
+    if (!c) return;
+    try {
+      await this.win.navigator.clipboard.writeText(credentialsText(c));
+      this.toast('Codes copiés.');
+    } catch { this.toast('Copie impossible : sélectionne les codes à la main.'); }
+  }
+
   // ── Retours utilisateur ──────────────────────────────────────────
   toast(message) {
     const el = this.$('toast');
@@ -250,11 +320,14 @@ export class HubController {
   bindEvents() {
     const doc = this.doc;
     doc.addEventListener('click', (ev) => {
-      const t = ev.target.closest('[data-route],[data-action],[data-edit],[data-toggle-user],[data-theme-choice]');
+      const t = ev.target.closest('[data-route],[data-action],[data-edit],[data-toggle-user],[data-theme-choice],[data-client-edit],[data-client-secret],[data-client-delete]');
       if (!t) return;
       if (t.dataset.route) this.go(t.dataset.route);
       else if (t.dataset.edit) { this.state.confirmDelete = false; this.openAppForm(this.state.appsCache.find((a) => a.id === t.dataset.edit) ?? {}); }
       else if (t.dataset.toggleUser) this.toggleAccess(t);
+      else if (t.dataset.clientEdit) { const u = this.userById(t.dataset.clientEdit); if (u) this.openClientForm({ id: u.id, label: u.full_name, email: u.contact_email }); }
+      else if (t.dataset.clientSecret) this.resetSecret(t.dataset.clientSecret);
+      else if (t.dataset.clientDelete) this.deleteClient(t.dataset.clientDelete, t);
       else if (t.dataset.themeChoice) ThemeService.set(t.dataset.themeChoice);
       else this.onAction(t.dataset.action, t, ev);
     });
@@ -264,6 +337,7 @@ export class HubController {
       const formId = ev.target.getAttribute('id');
       if (formId === 'app-form') this.saveApp(ev.target);
       if (formId === 'password-form') this.savePassword(ev.target);
+      if (formId === 'client-form') this.saveClient(ev.target);
     });
     doc.addEventListener('input', (ev) => {
       if (ev.target.id !== 'search') return;
@@ -293,6 +367,8 @@ export class HubController {
       case 'close-sheet-backdrop': if (ev.target === el && this.state.passwordMode !== 'invite') this.closeSheet(); return undefined;
       case 'close-sheet': return this.closeSheet();
       case 'new-app': this.state.confirmDelete = false; return this.openAppForm({});
+      case 'new-client': return this.openClientForm(null);
+      case 'copy-credentials': return this.copyCredentials();
       case 'delete-app': return this.deleteApp(false);
       case 'delete-app-confirm': return this.deleteApp(true);
       default: return undefined;

@@ -40,3 +40,16 @@ a.card .card-body { flex: 1; }
 
 /* Garantit que l attribut hidden masque toujours, quel que soit le style du composant */
 [hidden] { display: none !important; }
+
+/* Accès clients */
+.btn-small { padding: 7px 10px; font-size: 12px; }
+.access-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.code-tag { font-size: 12px; font-weight: 600; }
+.count { font-weight: 500; color: var(--text-3); margin-left: 4px; }
+.chip-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chip-check input { accent-color: var(--blue); margin: 0; }
+.creds { display: flex; flex-direction: column; gap: 8px; }
+.cred { background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-field); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.cred-label { font-size: 12px; font-weight: 500; color: var(--text-3); }
+.cred-value { font-size: 24px; font-weight: 600; color: var(--blue-txt); user-select: all; }
+.cred-url { font-size: 13px; color: var(--text-2); word-break: break-all; user-select: all; }
