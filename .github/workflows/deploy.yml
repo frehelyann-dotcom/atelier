@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Préparer le site (sans les tests, la base ni la documentation)
@@ -39,9 +39,25 @@ jobs:
           mkdir _site
           cp -r index.html manifest.webmanifest css src shared apps icons _site/
           touch _site/.nojekyll
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Numéroter la version pour forcer le rechargement des navigateurs
+        run: node scripts/cache-bust.mjs _site "${GITHUB_SHA::7}"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # GitHub met parfois quelques secondes à rendre le site préparé visible : on patiente,
+      # et si la mise en ligne échoue quand même, on retente une fois après 30 secondes.
+      - name: Laisser GitHub enregistrer le site préparé
+        run: sleep 10
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Patienter avant la seconde tentative
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
